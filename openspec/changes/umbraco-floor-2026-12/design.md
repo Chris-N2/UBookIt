@@ -105,8 +105,12 @@ prerelease*). For each packed package whose own version has no `-`, and for ever
   is exactly the expected ceiling (D2).
 
 It fails naming the package and the dependency. It runs over every packed package, so `UBookIt` and
-Core are covered too, although they keep NU5104. On today's `dev/v19` (version `19.0.0-rc1`) the
-guard does nothing, by design, and after this change it applies.
+Core are covered too, although they keep NU5104.
+
+**Amended at apply: on a prerelease line.** `dev/v19` declares `19.0.0-rc1` until its release change, and a
+prerelease package may depend on prereleases, so there is no stable package to check. Rather than
+pass over nothing, the guard then asserts that every packed package is a prerelease. The full check
+takes over when the declared version is stable.
 
 *Can it fire?* At apply, change one floor to a prerelease (for example `[17.8.3-rc,18.0.0-0)`), see
 the guard go red, then revert. Separately, a stable pack with a hand-written prerelease ceiling on a
