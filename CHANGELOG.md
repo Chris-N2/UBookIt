@@ -18,6 +18,68 @@ See [the versioning note](README.md#versions-and-the-api-promise).
 
 ---
 
+## 19.0.0
+
+The first **stable** release for Umbraco 19, built for Umbraco's own 19.0.0 release of 10 December
+2026.
+
+### What you have to do
+
+**uBookIt now requires Umbraco 19.0.0 or later.** `19.0.0-rc1` accepted Umbraco's release
+candidates. On 8 December 2026 Umbraco published security fixes for advisories GHSA-hc7g-c67f-wc4c
+and GHSA-mh26-8rwf-43rv (both high) and GHSA-25pj-q9w9-69px; Umbraco's release notes put them in
+Umbraco 19 at `19.0.0-rc4`, so they are in 19.0.0. Umbraco's release notes also put the fix for
+GHSA-348f-9mg8-rhv4 (sensitive member property values exposed through the Examine members index)
+in `19.0.0-rc2`, so `19.0.0-rc1` lacks it. A site still on a release candidate should move to 19.0.0
+whatever it does with uBookIt.
+
+**After upgrading Umbraco, rebuild the Members index** from the *Examine Management* dashboard.
+Umbraco's advisory for GHSA-348f-9mg8-rhv4 says the upgrade stops sensitive values entering the
+index, but values already in it stay there until it is rebuilt. That includes values written while
+the site ran an earlier affected Umbraco, such as 17.4.0 to 17.8.1, 18.3.1 or earlier, or
+`19.0.0-rc1`.
+
+**Upgrade `Umbraco.Cms` itself to 19.0.0 first**, then update uBookIt. If you update uBookIt first,
+your package manager raises only the Umbraco packages uBookIt depends on and leaves the rest where
+they are. Umbraco's packages are meant to stay on one version.
+
+**Run your site on .NET runtime 11.0.1 or later.** uBookIt cannot require a runtime; your host
+decides which one runs the site. .NET 11.0.1 fixes GHSA-xgmw-vgg5-rr4v (**critical**: remote code
+execution through QUIC, on Windows) and GHSA-jhxf-6qff-p2jg (high: denial of service, on every
+platform). Both are present in 11.0.0.
+
+**Install it with `dotnet add package UBookIt --version "19.*"`.** The `-*` that `19.0.0-rc1` asked
+for is no longer needed. Without a version, your package manager picks the newest uBookIt, which
+stops being a `19.x` once a uBookIt for a later Umbraco is released.
+
+Nothing else is asked of you. No published API is added, removed or changed, there is no schema
+change, and no configuration changes.
+
+**Going back to `19.0.0-rc1` afterwards works** on Umbraco 19.0.0, which `19.0.0-rc1` accepts, and its
+Entity Framework Core and `Microsoft.AspNetCore.OpenApi` minimums are met by what Umbraco 19.0.0
+brings. **It does bring back `Microsoft.Bcl.Cryptography` 10.0.2**, with GHSA-jhxf-6qff-p2jg, because
+`19.0.0-rc1` does not declare the fixed version. A site that goes back should reference
+`Microsoft.Bcl.Cryptography` 11.0.1 itself.
+
+### What changed
+
+- **The packages refuse Umbraco 20, its betas and release candidates included.** NuGet orders a
+  prerelease before its release, so `19.0.0-rc1`'s upper bound, `20.0.0`, admitted every Umbraco 20
+  prerelease. The bound is now `20.0.0-0`, which comes before all of them.
+- **`UBookIt.Persistence` and `UBookIt.Web` declare `Microsoft.Bcl.Cryptography` 11.0.1.** It
+  reaches them through `Microsoft.IdentityModel.Tokens`, whose newest version still asks for a
+  version with GHSA-jhxf-6qff-p2jg, and no Umbraco release raises it. A package manager then resolves
+  the fixed version.
+- **`UBookIt.Persistence` references the ASP.NET Core shared framework**, as every Umbraco site
+  already does. Its restore now leaves out the packages that framework supplies, as a site's does.
+  This changes nothing on a site.
+- **The minimums for Entity Framework Core and `Microsoft.AspNetCore.OpenApi` are 11.0.1**, the
+  versions Umbraco 19.0.0 itself requires.
+- **No behaviour change.** Bookings, availability, the booking page, emails, the backoffice screens
+  and the delivery API behave as in `19.0.0-rc1`.
+
+---
+
 ## 19.0.0-rc1 — 2026-11-16
 
 The first release for **Umbraco 19**, and a **prerelease**: a release candidate built for Umbraco's
