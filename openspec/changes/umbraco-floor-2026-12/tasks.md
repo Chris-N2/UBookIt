@@ -77,15 +77,22 @@
 
 ## 3. Documentation on `main`
 
-- [ ] 3.1 `README.md` and `docs/getting-started.md`: the floor is 17.8.3 in every phrasing. The
+- [x] 3.1 `README.md` and `docs/getting-started.md`: the floor is 17.8.3 in every phrasing. The
       *Requirements* rows no longer say a prerelease of Umbraco 18 is not refused; they say the
       packages refuse Umbraco 18, its prereleases included (design D6). Verify:
       - `UmbracoFloorDocumentationTests` is green;
       - a grep of README and `docs/` finds no `17.8.0` stated as the floor and no "is not refused" /
         "do not refuse" about prereleases;
       - `DocumentationLinkTests` is green.
-- [ ] 3.2 `docs/publishing.md`: the SDK band is 10.0.4xx on `main` and `dev/v18` (design D5). Verify:
+      *(Both test classes are in the full unit run, which passed 2575/2575 (4.1). Grep for
+      `17\.8\.0|is not refused|do not refuse|does not refuse|not yet refuse` over README and `docs/`:
+      one hit, `publishing.md:156`, "when Umbraco 17.8.0 and 18.3.0 moved to ImageSharp 3.2.0". That is
+      history, not a floor, and stays.)*
+- [x] 3.2 `docs/publishing.md`: the SDK band is 10.0.4xx on `main` and `dev/v18` (design D5). Verify:
       the publishing-runbook guards are green.
+      *(In the same 2575/2575 run. The sentence added states what was observed on the maintainer's
+      machine (only a 10.0.4xx SDK, and no 10.0.3xx SDK carrying runtime 10.0.16), not a claim about
+      why.)*
 
 - [x] 3.3 Guarantee diff for the MODIFIED requirement *The package declares which Umbraco majors it
       accepts* (`packaging`), against `openspec/specs/packaging/spec.md`, per CLAUDE.md's rule for a
@@ -111,7 +118,7 @@
 
 ## 4. Verify `main`
 
-- [ ] 4.1 The floor-raise checklist:
+- [x] 4.1 The floor-raise checklist:
       - build the client first, then a clean `--no-incremental` Release build on SDK 10.0.405: 0
         warnings, 0 errors;
       - the four suites, separately and in order: client, unit, integration, rendering, against the
@@ -122,13 +129,43 @@
       - the audit exits 0 with 0 accepted findings.
 
       Verify: each result recorded here.
+      *(2026-12-12, SDK 10.0.405:
+      - client build, then `dotnet build UBookIt.slnx -c Release --no-incremental` with `CI=true`:
+        0 warnings, 0 errors.
+      - Suites: client **391** passed (19 files); unit **2575** passed, 0 skipped (2563 + 12: the
+        ceiling theory's new cases, `A_stable_package_requires_no_prerelease`, and the `Bounds` theory).
+        The first unit run failed one test, `ChangeDeltaIntegrityTests.Every_modified_requirement_is_named_in_its_change_tasks`,
+        which 3.3 answers; the rerun was 2575/2575. Integration **222**, rendering **1211**, both
+        unchanged.
+      - TestSite: `Umbraco.Core.dll` ProductVersion `17.8.3+fd9db39`. It booted with no upgrade step
+        and no ERR/FTL lines. `/` → 200; the backoffice swagger document → 200.
+        `npm run generate-client` rewrote 16 files; `git diff --ignore-cr-at-eol --quiet` over
+        `src/api` exited 0, so they are identical ignoring CR. Working copy restored.
+      - `dotnet ef migrations has-pending-model-changes`: "No changes have been made to the model
+        since the last migration."
+      - Audit (`-Target UBookIt.slnx`): 10 projects, Debug and Release; 0 findings accepted by a
+        suppression; "No known advisories in the graph"; exit 0.)*
 - [ ] 4.2 Live pass on the TestSite, running 17.8.3, in Chrome: the section and all its views load;
       a booking is placed on the front end and found on the Bookings screen; no uBookIt console
       errors. Verify: the observations recorded, with the booking reference.
-- [ ] 4.3 Pack Release with `CI=true` and compare each nuspec with nuget.org's `17.7.1` one, parsed as
+      *(Partial, 2026-12-12. **Done:** on the 17.8.3 TestSite, the delivery API answered discovery
+      (`GET resources`, 35 items) and slots (`DBO Granted`, 2026-12-21), and
+      `POST /umbraco/ubookit/api/v1/bookings` placed reference **`F8S3VRSV`** (HTTP 200,
+      `Confirmed`, 10:00–11:00 UTC). **Not done:** the backoffice half. The Chrome extension was not
+      connected, so neither the section's views nor the Bookings screen were opened, and no console
+      was read. Finding `F8S3VRSV` on the Bookings screen is outstanding.)*
+- [x] 4.3 Pack Release with `CI=true` and compare each nuspec with nuget.org's `17.7.1` one, parsed as
       XML. Verify: the only differences are the Umbraco ranges (both ends),
       `Microsoft.Bcl.Cryptography` 10.0.16 on Persistence and Web, and the framework reference on
       Persistence (record the diff).
+      *(Packed with `CI=true`: exit 0, no warnings. `nuspec-diff.py` (it parses the XML and compares
+      `(kind, tfm, id, range, exclude)` tuples) against the published 17.7.1:
+      - `UBookIt`, `UBookIt.Core`: no difference.
+      - `UBookIt.Backoffice`: the 4 `Umbraco.Cms.*` dependencies `[17.8.0, 18.0.0)` → `[17.8.3, 18.0.0-0)`.
+      - `UBookIt.Persistence`: `Umbraco.Cms.Persistence.EFCore` likewise; **added**
+        `Microsoft.Bcl.Cryptography` `10.0.16` and framework reference `Microsoft.AspNetCore.App`.
+      - `UBookIt.Web`: its 2 `Umbraco.Cms.*` dependencies likewise; **added** `Microsoft.Bcl.Cryptography` `10.0.16`.
+      Nothing else differs.)*
 - [ ] 4.4 `openspec validate --all --strict` after the last commit. Verify: all pass.
 
 ## 5. Port to `dev/v18` (branch `umbraco-floor-2026-12-v18`, worktree `..\uBookIt-v18`)
@@ -159,7 +196,9 @@
 
       Verify: as 1.2–1.4, 2.1–2.2 and 3.1 at 19.0.0. `UmbracoFloorDocumentationTests` now expects
       `19.*`, and its prerelease-floor cases still pass. `Identity.Core` resolves to 11.0.1 or is
-      pruned. The guard from 2.2 now applies to v19, because the floor is no longer a prerelease.
+      pruned. The guard from 2.2 takes its prerelease branch on v19, because the declared version stays
+      `19.0.0-rc1` until the release change: it asserts that every packed package is a prerelease
+      (design D3, as amended at apply). Its stable branch reaches v19 with the `19.0.0` bump.
 - [ ] 6.2 Run 4.1–4.4 on v19, at v19's baselines (unit 2570) plus the delta, against nuget.org's
       `19.0.0-rc1` nuspecs. The live pass uses a 19.0.0 TestSite, on the v19 TestSite's own secrets id
       and database. Verify: each result recorded.
