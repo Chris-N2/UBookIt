@@ -149,10 +149,19 @@
         since the last migration."
       - Audit (`-Target UBookIt.slnx`): 10 projects, Debug and Release; 0 findings accepted by a
         suppression; "No known advisories in the graph"; exit 0.)*
-- [ ] 4.2 Live pass on the TestSite, running 17.8.3, in Chrome: the section and all its views load;
+- [x] 4.2 Live pass on the TestSite, running 17.8.3, in Chrome: the section and all its views load;
       a booking is placed on the front end and found on the Bookings screen; no uBookIt console
       errors. Verify: the observations recorded, with the booking reference.
-      *(Partial, 2026-12-12. **Done:** on the 17.8.3 TestSite, the delivery API answered discovery
+      *(Completed 2026-12-12, 12:27–12:29, Chrome connected, Chris signed in. The uBookIt section
+      opened. Resources, Services, Closures, Settings and Bookings each rendered their content.
+      Find `F8S3VRSV` returned 1 of 1: Dec 21 2026, 10:00–11:00 AM, Floor Check 17, DBO Granted,
+      Booked directly, Confirmed. Console tracking was on from before the sign-in page loaded, and
+      nothing came from uBookIt. The page logged:
+      - `[UmbAuthClient] Token request failed: 400` (Umbraco's auth code, before sign-in: the tab
+        still held the previous site's session);
+      - a UUI warning that the sign-in page's `forgot-password` button has no `label`;
+      - SignalR connection info lines.)*
+      *(Earlier, partial, 2026-12-12. **Done:** on the 17.8.3 TestSite, the delivery API answered discovery
       (`GET resources`, 35 items) and slots (`DBO Granted`, 2026-12-21), and
       `POST /umbraco/ubookit/api/v1/bookings` placed reference **`F8S3VRSV`** (HTTP 200,
       `Confirmed`, 10:00–11:00 UTC). **Not done:** the backoffice half. The Chrome extension was not
@@ -210,7 +219,9 @@
         `generate-client` matches ignoring CR (diff exit 0), and the copy was restored. No pending
         model changes.
       - Delivery placement: **`8RZ6RCHV`**, Confirmed.
-      - The backoffice half of the live pass is outstanding, as in 4.2.
+      - Backoffice half (12:22–12:27, Chris signed in): all five views rendered. Find `8RZ6RCHV`
+        returned 1 of 1 (Dec 21 2026, 12:00–1:00 PM, Floor Check 18, Confirmed). No uBookIt console
+        messages; the only error was the same pre-sign-in `[UmbAuthClient] Token request failed: 400`.
       4.4: see 4.4.)*
 
 ## 6. Port to `dev/v19` (branch `umbraco-floor-2026-12-v19`, worktree `..\uBookIt-v19`)
@@ -261,7 +272,11 @@
         unattended upgrade from rc1 logged "Upgrade completed!", with 0 ERR/FTL lines; `/` returns 200.
         `generate-client` matches ignoring CR, and the copy was restored. No pending model changes.
       - Delivery placement: **`CPT3JGJ5`**, Confirmed.
-      - The backoffice half of the live pass is outstanding, as in 4.2.)*
+      - Backoffice half (12:18–12:21, Chris signed in, Umbraco 19.0.0, with the client compiled
+        against `^19.0.0-rc1`): all five views rendered, both on the first pass and again on a pass
+        after a reload with console tracking on. Find `CPT3JGJ5` returned 1 of 1 (Dec 21 2026,
+        2:00–3:00 PM, Floor Check 19, Confirmed). The console held SignalR info lines only: no
+        errors, no warnings.)*
 
 ## 7. QA, merge, archive
 
@@ -269,6 +284,22 @@
       Hand over the claims (builds, test counts, audit output, nuspec diffs, guard mutations, live
       observations) for it to verify, not trust. Allow reverted mutations. Treat each round's fixes as
       new code. Verify: APPROVE.
+      *(Round 1: REJECT.
+      - #1 MAJOR: the backoffice live pass was missing.
+      - #2: v19 had dropped D6's ceiling caveat.
+      - #3: main's "only the newest" wording would go stale.
+      - #4: a v19 comment was carried from main.
+      - #5, #6: record nits.
+      #2–#6 were fixed in main `440916b`/`f67f57b`, v18 `3896b4b` and v19 `81ec08d`.
+
+      Round 2: REJECT, held only by #1. All the round-1 fixes were accepted. QA measured an unpruned
+      v19 restore: `Identity.Core` 11.0.1, which is not vulnerable. QA also proved by mutation that
+      the audit fires when the framework reference is missing.
+      Folded in: "does not work" → "not built for that Umbraco and not supported there" on main and
+      v19 (unobserved cases), and GHSA-fq9x named in the Persistence comment. Commits: main
+      `3166170`/`e05520f`, v18 `28279ff`, v19 `9f1330b`. After that: main and v19 rebuilt at 0/0; unit
+      2575 and 2582; validate 28/28 on all three.
+      #1 is answered by 4.2, 5.2 and 6.2. Round 3 pending.)*
 - [ ] 7.2 Push the three branches and open PRs; merge each once its CI is green and QA has approved.
       Verify: PR numbers, run IDs and merge SHAs recorded.
 - [ ] 7.3 Run the `audit` workflow on demand after all three merge. Verify: green on every line, with
