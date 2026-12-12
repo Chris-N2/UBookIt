@@ -468,13 +468,19 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     /// requirement moved onto this branch; the requirement states both halves, so both are
     /// guarded.
     /// <para>
-    /// <b>The ceiling is <c>{major+1}.0.0-0</c>, not <c>{major+1}.0.0</c>.</b> NuGet orders a
+    /// <b>The ceiling is <c>{major+1}.0.0-0.0</c>, not <c>{major+1}.0.0</c>.</b> NuGet orders a
     /// prerelease before its release, so a ceiling of <c>19.0.0</c> admitted every Umbraco 19 beta
     /// and release candidate, and a site on an Umbraco 19 release candidate that installed uBookIt
-    /// without naming a version got an 18.x that installed and did not work (QA, release-17-7-1,
-    /// round 1). <c>-0</c> is the lowest prerelease label there is, so <c>19.0.0-0</c> sorts below
-    /// every Umbraco 19 version (umbraco-floor-2026-12, design D2). Until that change this guard
-    /// REQUIRED the admitting ceiling.
+    /// without naming a version got an 18.x, which installed though it was not built for that
+    /// Umbraco (QA, release-17-7-1, round 1). Until umbraco-floor-2026-12 this guard REQUIRED the
+    /// admitting ceiling.
+    /// </para>
+    /// <para>
+    /// <b>And not <c>{major+1}.0.0-0</c></b>, which that change first chose (its design D2):
+    /// <c>-0</c> is the lowest label in NuGet's order, but nuget.org refuses it, and refused
+    /// <c>19.0.0</c> for it. <c>-0.0</c> is SemVer 2, which nuget.org accepts, and it still sorts
+    /// below every prerelease of the next major that nuget.org can hold (nuget-valid-ceiling,
+    /// design D1).
     /// </para>
     /// <para>
     /// The expected majors are derived from the declared version rather than written down, so
@@ -562,19 +568,25 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     [InlineData("18.0.0.0", "release")]
     [InlineData("18.0.0-rc", "prerelease")]
     [InlineData("18.0.0-beta.1", "prerelease")]
-    [InlineData("18.0-0", "spelling")]
-    [InlineData("18.0.0.0-0", "spelling")]
+    [InlineData("18.0.0-0.1", "prerelease")]
+    [InlineData("18.0.0-0.0.0", "prerelease")]
+    [InlineData("18.0.0-0", "nugetorg")]
+    [InlineData("18.0-0", "nugetorg")]
+    [InlineData("18.0.0.0-0", "nugetorg")]
+    [InlineData("18.0-0.0", "spelling")]
+    [InlineData("18.0.0.0-0.0", "spelling")]
     [InlineData("eighteen", "unparseable")]
     [InlineData("18.x", "unparseable")]
     public void A_wrong_ceiling_is_explained_in_the_direction_it_is_wrong(string high, string branch)
     {
         var branches = new Dictionary<string, string>
         {
-            ["below"] = "A ceiling below 18.0.0-0 refuses Umbraco 17 releases this line supports.",
+            ["below"] = "A ceiling below 18.0.0-0.0 refuses Umbraco 17 releases this line supports.",
             ["above"] = "A ceiling above Umbraco 17 admits Umbraco 18 or later",
             ["release"] = "A release ceiling admits every Umbraco 18.0.0 prerelease",
-            ["prerelease"] = "A prerelease ceiling other than 18.0.0-0 admits the Umbraco 18.0.0 prereleases",
-            ["spelling"] = "is 18.0.0-0 spelled differently",
+            ["prerelease"] = "A prerelease ceiling other than 18.0.0-0.0 admits the Umbraco 18.0.0 prereleases",
+            ["nugetorg"] = "nuget.org refuses it",
+            ["spelling"] = "is 18.0.0-0.0 spelled differently",
             ["unparseable"] = "is not a version this guard can compare",
         };
 
@@ -603,10 +615,12 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     /// fourth reported <c>18.0.0.1</c> as the right bound spelled differently, when it admits
     /// <c>18.0.0</c> (QA round 1). Where the numeric parts equal the next major's release, the
     /// prerelease label decides: none is the release ceiling, which admits every prerelease of the
-    /// next major; <c>0</c> is the right ceiling written another way; any other label admits the
+    /// next major; <c>0.0</c> is the right ceiling written another way; <c>0</c> is the ceiling
+    /// nuget.org refuses (nuget-valid-ceiling: it was the expected one until then, so it was
+    /// "spelled differently" when written <c>18.0-0</c>); any other label admits the
     /// prereleases that sort below it (<c>18.0.0-rc</c> admits <c>18.0.0-beta</c>). Until
     /// umbraco-floor-2026-12 the release ceiling was the expected one and a prerelease ceiling was
-    /// reported as admitting prereleases, which is true of <c>-rc</c> and false of <c>-0</c>.
+    /// reported as admitting prereleases, which is true of <c>-rc</c> and false of <c>-0.0</c>.
     /// </para>
     /// <para>
     /// Hand-rolled rather than <c>NuGetVersion</c>: the test project does not reference
@@ -646,6 +660,14 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
         }
 
         if (order == 0 && label == "0")
+        {
+            return $"'{high}' sorts below every Umbraco {next} prerelease, but nuget.org refuses it: a "
+                + "version with a single prerelease label must start with a letter there. It refused "
+                + $"uBookIt 19.0.0 for '20.0.0-0'. Write the ceiling as '{ceiling}', which is SemVer 2, "
+                + "so nuget.org accepts it, and still sorts below every prerelease it can hold.";
+        }
+
+        if (order == 0 && label == "0.0")
         {
             return $"'{high}' is {ceiling} spelled differently. The range is right, but write it "
                 + $"as '{ceiling}' so this guard can check it.";
@@ -739,7 +761,8 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     /// <summary>The bounds of a nuspec dependency version: a bare version is a minimum.</summary>
     [Theory]
     [InlineData("10.0.16", "10.0.16", null)]
-    [InlineData("[17.8.3, 18.0.0-0)", "17.8.3", "18.0.0-0")]
+    [InlineData("[17.8.3, 18.0.0-0.0)", "17.8.3", "18.0.0-0.0")]
+    [InlineData("[17.8.3,18.0.0-0.0)", "17.8.3", "18.0.0-0.0")]
     [InlineData("[17.8.3,18.0.0)", "17.8.3", "18.0.0")]
     [InlineData("[1.0.0]", "1.0.0", "1.0.0")]
     [InlineData("(, 2.0.0-rc)", null, "2.0.0-rc")]
@@ -774,8 +797,136 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     private static int DeclaredMajor()
         => int.Parse(VersionTruthTests.DeclaredVersion().Split('.')[0], CultureInfo.InvariantCulture);
 
-    /// <summary>The lowest version the next Umbraco major can have: <c>{major+1}.0.0-0</c>.</summary>
-    internal static string ExpectedCeiling(int major) => $"{major + 1}.0.0-0";
+    /// <summary>
+    /// Every version a packed nuspec names is one nuget.org accepts.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>nuget.org refused <c>19.0.0</c> on 2026-12-12</b> with "The package manifest contains an
+    /// invalid Version: '20.0.0-0'". Pack, restore, every suite, the audit, CI and three QA rounds had
+    /// accepted that ceiling, because they all apply the NuGet client's rules, and the client
+    /// accepts it. nuget.org applies its own (nuget-valid-ceiling). This guard asks nuget.org's
+    /// question instead of the client's.
+    /// </para>
+    /// <para>
+    /// The rule is NuGetGallery's <c>ManifestValidator.ValidateVersionForLegacyClients</c> and
+    /// <c>ValidateDependencyVersion</c>, applied to the package version and to each dependency's
+    /// minimum and maximum. See <see cref="NuGetOrgAccepts"/>. It is not all of nuget.org's
+    /// validation, only the part that has refused a release and the rule next to it.
+    /// </para>
+    /// </remarks>
+    [Fact]
+    public void Every_version_a_packed_nuspec_names_is_one_nuget_org_accepts()
+    {
+        var wrong = new List<string>();
+        var checkedBounds = 0;
+
+        foreach (var package in Packed.Packages)
+        {
+            if (!NuGetOrgAccepts(package.Version, isDependencyBound: false))
+            {
+                wrong.Add($"{package.Id} packs as '{package.Version}', a version nuget.org refuses. "
+                    + NuGetOrgRule);
+            }
+
+            foreach (var (id, version) in package.Dependencies)
+            {
+                var (low, high) = Bounds(version);
+
+                foreach (var bound in new[] { low, high })
+                {
+                    if (bound is null)
+                    {
+                        continue;
+                    }
+
+                    checkedBounds++;
+
+                    if (!NuGetOrgAccepts(bound, isDependencyBound: true))
+                    {
+                        wrong.Add($"{package.Id} -> {id} '{version}': nuget.org refuses the bound '{bound}'. "
+                            + NuGetOrgRule);
+                    }
+                }
+            }
+        }
+
+        Assert.True(
+            checkedBounds > 0,
+            "No packed package declares a dependency bound, so this guard ran over nothing.");
+
+        Assert.True(
+            wrong.Count == 0,
+            $"{wrong.Count} version(s) in the packed nuspecs would be refused at the push to nuget.org:"
+            + $"{Environment.NewLine}  " + string.Join(Environment.NewLine + "  ", wrong));
+    }
+
+    /// <summary>
+    /// The rule is pinned to verdicts the gallery's source fixes, so a reimplementation that drifts
+    /// from it fails here on its own. <c>20.0.0-0</c> refused as a dependency bound was observed
+    /// at the push; the rest follow from the source read on 2026-12-12.
+    /// </summary>
+    [Theory]
+    [InlineData("20.0.0-0", true, false)]
+    [InlineData("20.0.0-0.0", true, true)]
+    [InlineData("20.0.0", true, true)]
+    [InlineData("17.8.3", true, true)]
+    [InlineData("10.0.16", true, true)]
+    [InlineData("19.0.0-rc1", true, true)]
+    [InlineData("19.0.0-rc.1", true, true)]
+    [InlineData("19.0.0-RC1", true, true)]
+    [InlineData("1.0.0-beta-2", true, true)]
+    [InlineData("1.0.0.1", true, true)]
+    [InlineData("1.0.0-1rc", true, false)]
+    [InlineData("1.0.0-0", false, false)]
+    [InlineData("1.0.0-0.0", false, true)]
+    [InlineData("1.0.0+abc", true, false)]
+    [InlineData("1.0.0+abc", false, true)]
+    [InlineData("1.0.0-0+abc", false, true)]
+    public void The_nuget_org_version_rule_gives_the_gallery_verdicts(string version, bool isDependencyBound, bool accepted)
+        => Assert.Equal(accepted, NuGetOrgAccepts(version, isDependencyBound));
+
+    private const string NuGetOrgRule =
+        "nuget.org requires a version that is not SemVer 2 (no metadata, and a single prerelease label) "
+        + "to be readable by NuGet 2.x clients, so its prerelease label must start with a letter; and "
+        + "a dependency bound may not carry +metadata.";
+
+    /// <summary>
+    /// NuGetGallery's version rule, as it stood on 2026-12-12. <c>ManifestValidator</c> passes a
+    /// version that is SemVer 2 (it has metadata, or more than one prerelease label), and otherwise
+    /// requires the <c>NuGetVersionExtensions.IsValidVersionForLegacyClients</c> pattern. A
+    /// dependency bound with metadata is refused before that.
+    /// </summary>
+    internal static bool NuGetOrgAccepts(string version, bool isDependencyBound)
+    {
+        ArgumentNullException.ThrowIfNull(version);
+
+        var v = version.Trim();
+        var plus = v.IndexOf('+', StringComparison.Ordinal);
+        var hasMetadata = plus >= 0;
+
+        if (hasMetadata && isDependencyBound)
+        {
+            return false;
+        }
+
+        var withoutMetadata = hasMetadata ? v[..plus] : v;
+        var dash = withoutMetadata.IndexOf('-', StringComparison.Ordinal);
+        var isSemVer2 = hasMetadata
+            || (dash >= 0 && withoutMetadata[(dash + 1)..].Contains('.', StringComparison.Ordinal));
+
+        return isSemVer2 || Regex.IsMatch(
+            withoutMetadata,
+            @"^\d+(\s*\.\s*\d+){0,3}(-[a-z][0-9a-z-]*)?$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture);
+    }
+
+    /// <summary>
+    /// The lowest version of the next Umbraco major that nuget.org will hold:
+    /// <c>{major+1}.0.0-0.0</c>. <c>-0</c> sorts lower in NuGet's order, but nuget.org refuses it
+    /// (<see cref="Every_version_a_packed_nuspec_names_is_one_nuget_org_accepts"/>).
+    /// </summary>
+    internal static string ExpectedCeiling(int major) => $"{major + 1}.0.0-0.0";
 
     /// <summary>
     /// Only the package a site installs asks to be listed on the Umbraco Marketplace.

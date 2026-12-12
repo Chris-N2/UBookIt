@@ -63,6 +63,12 @@
       advice was conditional; #8 records. One NIT left unchanged by choice: "That includes" could
       be read as assuming the index survives a major upgrade; the instruction is unconditional.)*
 
+      *(2026-12-12: the merge below was made, but it is NOT the commit to tag. The 19.0.0 publish
+      was refused by nuget.org for the ceiling `20.0.0-0`. Nothing was published and the 19.0.0 tag
+      was deleted. Every line had the same `-0` ceiling, so `19.0.0` is tagged on the merge commit of
+      `nuget-valid-ceiling`, which moves it to `20.0.0-0.0`. 3.2 and 3.3 below record this
+      change's own PR; 4.1 uses that change's merge SHA.)*
+
 - [ ] 3.2 Push this branch and open the PR into `dev/v19`. Verify: the PR's CI is green.
 - [ ] 3.3 Merge with a merge commit, without `--delete-branch`. Verify: the merge's push run is green.
       Record the merge SHA: it is the one to tag.
@@ -77,7 +83,7 @@
 - [ ] 4.3 Chris approves, with both Trusted Publishing policies left enabled. Verify: the publish job
       succeeds.
 - [ ] 4.4 Confirm `19.0.0` per package on the flat container, and how nuget.org's package page shows
-      the `[19.0.0, 20.0.0-0)` range.
+      the `[19.0.0, 20.0.0-0.0)` range.
 
 ## 5. Close
 
