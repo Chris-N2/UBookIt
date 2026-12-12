@@ -165,9 +165,12 @@ while it stands.
 
 **To reproduce CI's build locally**, set `CI=true` for the build (`$env:CI='true'` in PowerShell):
 the warnings-as-errors rule and its advisory exception both live in `Directory.Build.props`, not in
-the workflow. `global.json` pins the line's SDK band for local builds as well as CI (10.0.3xx on `main` and
+the workflow. `global.json` pins the line's SDK band for local builds as well as CI (10.0.4xx on `main` and
 `dev/v18`, 11.0.1xx on `dev/v19`); a machine without one is told so rather than silently building
-with another band.
+with another band. When the pinned band leaves a machine or stops receiving the current runtime (in
+December 2026 the maintainer's machine had only 10.0.4xx, and no 10.0.3xx SDK carried the 10.0.16
+runtime), move `sdk.version` to a band that does. It is the
+one `global.json` value line parity lets differ, so each line moves on its own.
 
 ## Publishing a release
 
