@@ -1,0 +1,70 @@
+## 1. The version and the entry
+
+- [x] 1.1 Branch `release-19-0-0` from `origin/dev/v19` at `440bec8`, with no upstream. Bump every row
+      of `docs/publishing.md`'s *Before any push* table from `19.0.0-rc1` to `19.0.0`, by exact
+      substring and never by find-and-replace over the repository. Verify: the count of each
+      replacement is recorded, and every `19.0.0-rc1` left over is accounted for.
+      *(Done 2026-12-12 with an exact-substring script:
+      - `<Version>`: 1;
+      - README: 20 `blob/19.0.0-rc1/` documentation links, 4 raw screenshot URLs, and 1 *is at*
+        sentence;
+      - runbook: 1 *is at* sentence, 2 copies of the `booking-flow.png` URL (the example and the
+        `curl`), `git tag` 1, and `git push origin` 1.
+      Left over, all of them history or examples:
+      - README `:187`, the caveat about what `19.0.0-rc1` admits;
+      - runbook `:178`, `:186`, `:244` and `:248`, the prerelease-label examples.)*
+- [x] 1.2 Write the undated `19.0.0` entry (proposal item 2). Check every claim against the code, the
+      packed nuspecs and the advisory records. Verify: `ChangelogTests`, `VersionTruthTests`, the
+      documentation guards and `PackageCompositionTests` pass.
+      *(Advisory ranges were read from GitHub on 2026-12-12:
+      - **Umbraco's four:** the records list 13, 17 and 18 versions only, so for 19 the entry cites
+        Umbraco's release notes (`19.0.0-rc4`).
+      - **GHSA-xgmw-vgg5-rr4v:** critical; runtime `= 11.0.0` → 11.0.1.
+      - **GHSA-jhxf-6qff-p2jg:** high; runtime and `Bcl.Cryptography` `= 11.0.0` → 11.0.1.
+      Other claims were checked against `umbraco-floor-2026-12` task 6.2's nuspec diff:
+      - "going back works": rc1 declares `[19.0.0-rc1, 20.0.0)`, with EF and OpenApi minimums of
+        11.0.0, and no `Bcl.Cryptography`. A first draft said "nothing is downgraded"; that is false,
+        because `Bcl` falls back to the 10.0.2 that `IdentityModel.Tokens` asks for (that change's
+        explore probe). Corrected before review;
+      - the "11.0.1 minimums" line.
+      Guards (`Changelog|VersionTruth|Documentation|RetiredClaim|UmbracoFloor|PackageComposition`):
+      **221/221**.)*
+
+## 2. Clean build and suites
+
+- [ ] 2.1 Make sure no TestSite is running. Build the client, then
+      `CI=true dotnet build UBookIt.slnx -c Release --no-incremental`. Verify: 0 warnings, 0 errors.
+- [ ] 2.2 Run the suites per project, one after another, in Release. Verify, each with 0 skipped:
+      client **391**, unit **2582**, integration **222**, rendering **1211**. Then
+      `openspec validate --all --strict` after the last commit.
+- [ ] 2.3 Run the audit as `audit.yml` does. Pack with `CI=true`, and diff each nuspec against the
+      `umbraco-floor-2026-12` pack (task 6.2). Verify:
+      - the audit exits 0, with 0 accepted;
+      - the pack exits 0;
+      - the only nuspec difference is the version, `19.0.0-rc1` → `19.0.0`;
+      - every package is stable, so `A_stable_package_requires_no_prerelease` took its stable branch.
+
+## 3. Review and merge
+
+- [ ] 3.1 QA (`qa-review`) in one subagent, reused across rounds, covering `release-19-0-0`,
+      `release-18-7-0` and `release-17-8-0`. Verify: APPROVE.
+- [ ] 3.2 Push this branch and open the PR into `dev/v19`. Verify: the PR's CI is green.
+- [ ] 3.3 Merge with a merge commit, without `--delete-branch`. Verify: the merge's push run is green.
+      Record the merge SHA: it is the one to tag.
+
+## 4. Publish
+
+- [ ] 4.1 Chris pushes the tag `19.0.0` on the merge commit, by explicit SHA, and runs the `curl` from
+      *Tag the release* before approving. Verify: the `publish` run starts, and the `curl` returns
+      `200`.
+- [ ] 4.2 Before approving, check the run's `packages` artifact (downloaded to
+      `artifacts\packages-v19`): five `19.0.0` packages, with the nuspecs as in 2.3.
+- [ ] 4.3 Chris approves, with both Trusted Publishing policies left enabled. Verify: the publish job
+      succeeds.
+- [ ] 4.4 Confirm `19.0.0` per package on the flat container, and how nuget.org's package page shows
+      the `[19.0.0, 20.0.0-0)` range.
+
+## 5. Close
+
+- [ ] 5.1 Stamp the entry's date.
+- [ ] 5.2 Archive last, after the unit suite and `openspec validate --all --strict`.
