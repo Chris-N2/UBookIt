@@ -1,0 +1,129 @@
+## 1. Toolchain and dependencies on `main` (branch `umbraco-floor-2026-12`)
+
+- [ ] 1.1 `global.json`: `sdk.version` `10.0.300` → `10.0.400`, keeping `rollForward: latestPatch`
+      (design D5). Verify:
+      - `dotnet --version` in the repo root prints a 10.0.4xx SDK;
+      - `Assert-LineParity.ps1`'s own tests (`LineParityScriptTests`) are green.
+- [ ] 1.2 `Directory.Packages.props`: every `Umbraco.Cms*` range → `[17.8.3,18.0.0-0)`, with the
+      comments updated. Add `Microsoft.Bcl.Cryptography` 10.0.16 with a comment giving the advisory,
+      the path (`Microsoft.IdentityModel.Tokens`) and the EXIT (design D4). EF Core stays 10.0.12.
+      Verify: restore is clean (no NU1605); every `project.assets.json` holds exactly one
+      `Umbraco.Cms*` version, 17.8.3.
+- [ ] 1.3 `UBookIt.Persistence.csproj`: add the `Microsoft.Bcl.Cryptography` reference and
+      `<FrameworkReference Include="Microsoft.AspNetCore.App" />`. `UBookIt.Web.csproj`: add the
+      `Microsoft.Bcl.Cryptography` reference. Verify (design D4):
+      - in every packable and test project's restored graph, `Microsoft.Bcl.Cryptography` resolves to
+        10.0.16 wherever it appears (record the projects);
+      - Persistence's `packagesToPrune` contains `Microsoft.Extensions.Identity.Core`, and its graph
+        no longer holds that package;
+      - the audit (`scripts/ci/Assert-NoVulnerablePackages.ps1`) exits 0 with **0 accepted** findings
+        (record the summary line).
+- [ ] 1.4 `<NoWarn>$(NoWarn);NU5104</NoWarn>` in `UBookIt.Backoffice.csproj`,
+      `UBookIt.Persistence.csproj` and `UBookIt.Web.csproj`, each with a comment naming the
+      `-0` ceiling and the replacement guard (design D3). Verify: `dotnet pack -c Release` with
+      `CI=true` succeeds, and the packed nuspecs carry `[17.8.3, 18.0.0-0)`.
+
+## 2. Guards on `main`
+
+- [ ] 2.1 `PackageCompositionTests.The_bound_admits_this_major_and_excludes_the_next` expects
+      `{major+1}.0.0-0`. Rewrite `CeilingFault` and `A_wrong_ceiling_is_explained_in_the_direction_it_is_wrong`
+      per design D2's table, with a new "release" branch. Each case asserts its own text and the
+      absence of every other branch's text. Correct the remarks that describe a prerelease ceiling as
+      a fault. Verify:
+      - green against the packed 1.4 output;
+      - packing with one range's ceiling put back to `18.0.0` turns the guard red, with the
+        release-ceiling explanation; then revert.
+- [ ] 2.2 Add the stable-package guard (design D3, spec scenario *A stable package requires no
+      prerelease*) to `PackageCompositionTests`. Verify:
+      - green;
+      - a floor changed to a prerelease (e.g. `[17.8.3-rc,18.0.0-0)` in `Directory.Packages.props`)
+        turns it red, naming the package and dependency; then revert;
+      - a prerelease upper bound on a non-Umbraco dependency (e.g. `Microsoft.Bcl.Cryptography`
+        `[10.0.16,11.0.0-0)`) turns it red; then revert. Confirm each revert by comparing the file.
+
+## 3. Documentation on `main`
+
+- [ ] 3.1 `README.md` and `docs/getting-started.md`: the floor is 17.8.3 in every phrasing. The
+      *Requirements* rows no longer say a prerelease of Umbraco 18 is not refused; they say the
+      packages refuse Umbraco 18, its prereleases included (design D6). Verify:
+      - `UmbracoFloorDocumentationTests` is green;
+      - a grep of README and `docs/` finds no `17.8.0` stated as the floor and no "is not refused" /
+        "do not refuse" about prereleases;
+      - `DocumentationLinkTests` is green.
+- [ ] 3.2 `docs/publishing.md`: the SDK band is 10.0.4xx on `main` and `dev/v18` (design D5). Verify:
+      the publishing-runbook guards are green.
+
+## 4. Verify `main`
+
+- [ ] 4.1 The floor-raise checklist:
+      - build the client first, then a clean `--no-incremental` Release build on SDK 10.0.405: 0
+        warnings, 0 errors;
+      - the four suites, separately and in order: client, unit, integration, rendering, against the
+        baselines (client 391, unit 2563, integration 222, rendering 1211) plus this change's delta;
+      - the TestSite on Umbraco 17.8.3: `npm run generate-client` against it, read the diff (expected
+        empty ignoring CR), and restore the working copy;
+      - `dotnet ef migrations has-pending-model-changes`: none;
+      - the audit exits 0 with 0 accepted findings.
+
+      Verify: each result recorded here.
+- [ ] 4.2 Live pass on the TestSite, running 17.8.3, in Chrome: the section and all its views load;
+      a booking is placed on the front end and found on the Bookings screen; no uBookIt console
+      errors. Verify: the observations recorded, with the booking reference.
+- [ ] 4.3 Pack Release with `CI=true` and compare each nuspec with nuget.org's `17.7.1` one, parsed as
+      XML. Verify: the only differences are the Umbraco ranges (both ends),
+      `Microsoft.Bcl.Cryptography` 10.0.16 on Persistence and Web, and the framework reference on
+      Persistence (record the diff).
+- [ ] 4.4 `openspec validate --all --strict` after the last commit. Verify: all pass.
+
+## 5. Port to `dev/v18` (branch `umbraco-floor-2026-12-v18`, worktree `..\uBookIt-v18`)
+
+- [ ] 5.1 Branch from `dev/v18` with no upstream. Cherry-pick the change folder and the guard,
+      NU5104, csproj and `global.json` commits. Redo by hand:
+      - the ranges `[18.3.3,19.0.0-0)`; `Bcl.Cryptography` 10.0.16; EF Core and OpenApi stay 10.0.12;
+      - README and *Getting started* in v18's wording: floor 18.3.3; the packages now refuse Umbraco 19
+        and its release candidates, while 18.6.1 and earlier do not; the bare-install sentences say
+        that without the version a 19.x is chosen and the restore fails, because it requires .NET 11
+        (design D6).
+
+      Verify: as 1.1–1.4, 2.1–2.2 and 3.1, at 18.3.3.
+- [ ] 5.2 Run 4.1–4.4 on v18, at v18's baselines (unit 2557) plus the delta, against nuget.org's
+      `18.6.1` nuspecs (OpenApi unchanged). The live pass uses an 18.3.3 TestSite. Verify: each
+      result recorded.
+
+## 6. Port to `dev/v19` (branch `umbraco-floor-2026-12-v19`, worktree `..\uBookIt-v19`)
+
+- [ ] 6.1 Branch from `dev/v19` with no upstream. Cherry-pick the change folder and the guard,
+      NU5104 and csproj commits; **not** `global.json` (11.0.100 stays). Redo by hand:
+      - the ranges `[19.0.0,20.0.0-0)`; `Bcl.Cryptography` 11.0.1; EF Core (`SqlServer`, `Design`) and
+        `Microsoft.AspNetCore.OpenApi` 11.0.0 → 11.0.1;
+      - README and *Getting started*: floor 19.0.0; `--version "19.*"`; the prerelease explanations and
+        the release-candidate bare-install warnings removed; the ceiling caveat as on the other lines;
+        the comment in `PackageCompositionTests` about 19 becoming the newest stable checked against
+        the new state (design D6).
+
+      Verify: as 1.2–1.4, 2.1–2.2 and 3.1 at 19.0.0. `UmbracoFloorDocumentationTests` now expects
+      `19.*`, and its prerelease-floor cases still pass. `Identity.Core` resolves to 11.0.1 or is
+      pruned. The guard from 2.2 now applies to v19, because the floor is no longer a prerelease.
+- [ ] 6.2 Run 4.1–4.4 on v19, at v19's baselines (unit 2570) plus the delta, against nuget.org's
+      `19.0.0-rc1` nuspecs. The live pass uses a 19.0.0 TestSite, on the v19 TestSite's own secrets id
+      and database. Verify: each result recorded.
+
+## 7. QA, merge, archive
+
+- [ ] 7.1 QA in a fresh subagent: one reviewer covering all three branches, reused across rounds.
+      Hand over the claims (builds, test counts, audit output, nuspec diffs, guard mutations, live
+      observations) for it to verify, not trust. Allow reverted mutations. Treat each round's fixes as
+      new code. Verify: APPROVE.
+- [ ] 7.2 Push the three branches and open PRs; merge each once its CI is green and QA has approved.
+      Verify: PR numbers, run IDs and merge SHAs recorded.
+- [ ] 7.3 Run the `audit` workflow on demand after all three merge. Verify: green on every line, with
+      no `Accepted advisory` notices; run ID recorded.
+- [ ] 7.4 Archive on each line, after an outward search of `openspec/specs`, README and `docs/` for
+      any sentence the change falsifies (`17.8.0`, `18.3.0`, `19.0.0-rc1` as floors; "not refused";
+      `19.*-*`; `10.0.3`). Verify: `openspec validate --all --strict` passes on each line, and the
+      search result is recorded.
+- [ ] 7.5 Then the release changes, **17.8.0 / 18.7.0 / 19.0.0**, with 19.0.0 published no later than
+      18.7.0. Their changelogs owe: the four Umbraco advisories and the new floors; the
+      `Bcl.Cryptography` declaration; that sites must run .NET runtime **10.0.16 / 11.0.1** or later
+      (GHSA-xgmw-vgg5-rr4v, critical, and the pruned-package advisories); the ceiling and what it now
+      refuses. Check how nuget.org displays the `-0` range.
