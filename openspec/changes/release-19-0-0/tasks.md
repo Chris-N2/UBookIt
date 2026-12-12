@@ -11,7 +11,8 @@
       - runbook: 1 *is at* sentence, 2 copies of the `booking-flow.png` URL (the example and the
         `curl`), `git tag` 1, and `git push origin` 1.
       Left over, all of them history or examples:
-      - README `:187`, the caveat about what `19.0.0-rc1` admits;
+      - README `:187` and *Getting started* `:14`, the caveat about what `19.0.0-rc1` admits (the
+        Getting started line was added to this record at QA round 1);
       - runbook `:178`, `:186`, `:244` and `:248`, the prerelease-label examples.)*
 - [x] 1.2 Write the undated `19.0.0` entry (proposal item 2). Check every claim against the code, the
       packed nuspecs and the advisory records. Verify: `ChangelogTests`, `VersionTruthTests`, the

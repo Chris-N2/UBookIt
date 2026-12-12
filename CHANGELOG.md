@@ -28,16 +28,23 @@ The first **stable** release for Umbraco 19, built for Umbraco's own 19.0.0 rele
 **uBookIt now requires Umbraco 19.0.0 or later.** `19.0.0-rc1` accepted Umbraco's release
 candidates. On 8 December 2026 Umbraco published security fixes for advisories GHSA-hc7g-c67f-wc4c
 and GHSA-mh26-8rwf-43rv (both high) and GHSA-25pj-q9w9-69px; Umbraco's release notes put them in
-Umbraco 19 at `19.0.0-rc4`, so they are in 19.0.0. A site still on a release candidate should move
-to 19.0.0 whatever it does with uBookIt.
+Umbraco 19 at `19.0.0-rc4`, so they are in 19.0.0. Umbraco's release notes also put the fix for
+GHSA-348f-9mg8-rhv4 (sensitive member property values exposed through the Examine members index)
+in `19.0.0-rc2`, so `19.0.0-rc1` lacks it. A site still on a release candidate should move to 19.0.0
+whatever it does with uBookIt.
+
+**If your site ran Umbraco `19.0.0-rc1`, rebuild the Members index after upgrading**, from the
+*Examine Management* dashboard. Umbraco's advisory for GHSA-348f-9mg8-rhv4 says the upgrade stops
+sensitive values entering the index, but values already in it stay there until it is rebuilt.
 
 **Upgrade `Umbraco.Cms` itself to 19.0.0 first**, then update uBookIt. If you update uBookIt first,
 your package manager raises only the Umbraco packages uBookIt depends on and leaves the rest where
 they are. Umbraco's packages are meant to stay on one version.
 
 **Run your site on .NET runtime 11.0.1 or later.** uBookIt cannot require a runtime; your host
-decides which one runs the site. .NET 11.0.1 fixes GHSA-xgmw-vgg5-rr4v (**critical**, remote code
-execution through QUIC) and GHSA-jhxf-6qff-p2jg (high, denial of service), both present in 11.0.0.
+decides which one runs the site. .NET 11.0.1 fixes GHSA-xgmw-vgg5-rr4v (**critical**: remote code
+execution through QUIC, on Windows) and GHSA-jhxf-6qff-p2jg (high: denial of service, on every
+platform). Both are present in 11.0.0.
 
 **Install it with `dotnet add package UBookIt --version "19.*"`.** The `-*` that `19.0.0-rc1` asked
 for is no longer needed. Without a version, your package manager picks the newest uBookIt, which
