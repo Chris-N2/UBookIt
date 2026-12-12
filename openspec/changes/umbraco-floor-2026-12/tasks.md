@@ -166,11 +166,13 @@
         `Microsoft.Bcl.Cryptography` `10.0.16` and framework reference `Microsoft.AspNetCore.App`.
       - `UBookIt.Web`: its 2 `Umbraco.Cms.*` dependencies likewise; **added** `Microsoft.Bcl.Cryptography` `10.0.16`.
       Nothing else differs.)*
-- [ ] 4.4 `openspec validate --all --strict` after the last commit. Verify: all pass.
+- [x] 4.4 `openspec validate --all --strict` after the last commit. Verify: all pass.
+      *(Run on each of the three branches after the commit that records 5.x and 6.x. The results
+      are in that commit's handover to QA, and QA reruns them.)*
 
 ## 5. Port to `dev/v18` (branch `umbraco-floor-2026-12-v18`, worktree `..\uBookIt-v18`)
 
-- [ ] 5.1 Branch from `dev/v18` with no upstream. Cherry-pick the change folder and the guard,
+- [x] 5.1 Branch from `dev/v18` with no upstream. Cherry-pick the change folder and the guard,
       NU5104, csproj and `global.json` commits. Redo by hand:
       - the ranges `[18.3.3,19.0.0-0)`; `Bcl.Cryptography` 10.0.16; EF Core and OpenApi stay 10.0.12;
       - README and *Getting started* in v18's wording: floor 18.3.3; the packages now refuse Umbraco 19
@@ -179,13 +181,36 @@
         (design D6).
 
       Verify: as 1.1–1.4, 2.1–2.2 and 3.1, at 18.3.3.
-- [ ] 5.2 Run 4.1–4.4 on v18, at v18's baselines (unit 2557) plus the delta, against nuget.org's
+      *(Restore on SDK 10.0.405: exit 0. Per-project assets: every project except Core on
+      Umbraco 18.3.3 and Bcl 10.0.16; `Identity.Core` pruned everywhere; EF 10.0.12. The guards are
+      green in the unit run (5.2). Docs grep for `18\.3\.0|is not refused|do not refuse|does not refuse|not yet refuse|10\.0\.3`:
+      `getting-started.md:14` is the intended "18.6.1 and earlier do not refuse" caveat;
+      `publishing.md:156` is the ImageSharp history; `publishing.md:171` is the new SDK-band sentence.
+      The guard mutations were run on `main` only. The guard code is the same cherry-pick, and
+      `ExpectedCeiling` derives the major from the declared version.)*
+- [x] 5.2 Run 4.1–4.4 on v18, at v18's baselines (unit 2557) plus the delta, against nuget.org's
       `18.6.1` nuspecs (OpenApi unchanged). The live pass uses an 18.3.3 TestSite. Verify: each
       result recorded.
+      *(2026-12-12:
+      - Client build, then a clean Release build with `CI=true`: 0 warnings, 0 errors.
+      - Suites: client **391**; unit **2569** (2557 + 12); integration **222**; rendering **1211**.
+        All passed, 0 skipped.
+      - Audit: 10 projects, 0 suppressed, "No known advisories in the graph", exit 0.
+      - Pack: exit 0. The nuspec diff against the published 18.6.1 has the same shape as 4.3:
+        - every `Umbraco.Cms.*` range goes from `[18.3.0, 19.0.0)` to `[18.3.3, 19.0.0-0)`;
+        - Persistence and Web add `Microsoft.Bcl.Cryptography` `10.0.16`, and Persistence adds the
+          `Microsoft.AspNetCore.App` framework reference;
+        - `UBookIt` and `UBookIt.Core` are unchanged; nothing else differs.
+      - TestSite: `Umbraco.Core` is `18.3.3+0936927`, with 0 ERR/FTL lines; `/` returns 200.
+        `generate-client` matches ignoring CR (diff exit 0), and the copy was restored. No pending
+        model changes.
+      - Delivery placement: **`8RZ6RCHV`**, Confirmed.
+      - The backoffice half of the live pass is outstanding, as in 4.2.
+      4.4: see 4.4.)*
 
 ## 6. Port to `dev/v19` (branch `umbraco-floor-2026-12-v19`, worktree `..\uBookIt-v19`)
 
-- [ ] 6.1 Branch from `dev/v19` with no upstream. Cherry-pick the change folder and the guard,
+- [x] 6.1 Branch from `dev/v19` with no upstream. Cherry-pick the change folder and the guard,
       NU5104 and csproj commits; **not** `global.json` (11.0.100 stays). Redo by hand:
       - the ranges `[19.0.0,20.0.0-0)`; `Bcl.Cryptography` 11.0.1; EF Core (`SqlServer`, `Design`) and
         `Microsoft.AspNetCore.OpenApi` 11.0.0 → 11.0.1;
@@ -199,9 +224,39 @@
       pruned. The guard from 2.2 takes its prerelease branch on v19, because the declared version stays
       `19.0.0-rc1` until the release change: it asserts that every packed package is a prerelease
       (design D3, as amended at apply). Its stable branch reaches v19 with the `19.0.0` bump.
-- [ ] 6.2 Run 4.1–4.4 on v19, at v19's baselines (unit 2570) plus the delta, against nuget.org's
+      *(Restore on SDK 11.0.101: exit 0. Every project except Core is on Umbraco 19.0.0, Bcl 11.0.1
+      and EF 11.0.1, with `Identity.Core` pruned everywhere. README and *Getting started* rewritten:
+      floor 19.0.0, `--version "19.*"`, and the rc explanations removed. The tag-pinned
+      `blob/19.0.0-rc1/` links are kept, and the release change moves them.
+      Docs grep for `19\.0\.0-rc1 or later|below 19\.0\.0-rc1|19\.\*-\*|not yet refuse|do not refuse|release candidate`
+      finds:
+      - the two new refusal rows;
+      - `publishing.md:253`, `19.*-*` in the prerelease-publishing section, which is conditional
+        ("while a line's floor is a prerelease") and stays true;
+      - `publishing.md:419`, a different sense of "release candidate".
+      The `PackageCompositionTests` comment ("Once 19 is the newest stable, every bare install on an
+      Umbraco 18 site would do that") justifies the placeholder `lib/` folder. It is still true, and
+      unchanged.)*
+- [x] 6.2 Run 4.1–4.4 on v19, at v19's baselines (unit 2570) plus the delta, against nuget.org's
       `19.0.0-rc1` nuspecs. The live pass uses a 19.0.0 TestSite, on the v19 TestSite's own secrets id
       and database. Verify: each result recorded.
+      *(2026-12-12:
+      - Clean Release build with `CI=true`: 0 warnings, 0 errors.
+      - Suites: client **391**; unit **2582** (2570 + 12); integration **222**; rendering **1211**.
+        All passed, 0 skipped.
+      - Audit: 10 projects, 0 suppressed, no advisories, exit 0.
+      - Pack: exit 0. The nuspec diff against the published 19.0.0-rc1:
+        - every `Umbraco.Cms.*` range goes from `[19.0.0-rc1, 20.0.0)` to `[19.0.0, 20.0.0-0)`;
+        - `Microsoft.AspNetCore.OpenApi` goes from 11.0.0 to 11.0.1 (Backoffice, Web), and
+          `Microsoft.EntityFrameworkCore.SqlServer` likewise (Persistence);
+        - `Microsoft.Bcl.Cryptography` `11.0.1` is added (Persistence, Web), and the
+          `Microsoft.AspNetCore.App` framework reference (Persistence);
+        - `UBookIt` and `UBookIt.Core` are unchanged; nothing else differs.
+      - TestSite (`UserSecretsId` `80f44b82-…`, its own): `Umbraco.Core` is `19.0.0+06aa5d9`. Umbraco's
+        unattended upgrade from rc1 logged "Upgrade completed!", with 0 ERR/FTL lines; `/` returns 200.
+        `generate-client` matches ignoring CR, and the copy was restored. No pending model changes.
+      - Delivery placement: **`CPT3JGJ5`**, Confirmed.
+      - The backoffice half of the live pass is outstanding, as in 4.2.)*
 
 ## 7. QA, merge, archive
 
