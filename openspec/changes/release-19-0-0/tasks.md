@@ -32,17 +32,24 @@
 
 ## 2. Clean build and suites
 
-- [ ] 2.1 Make sure no TestSite is running. Build the client, then
+- [x] 2.1 Make sure no TestSite is running. Build the client, then
       `CI=true dotnet build UBookIt.slnx -c Release --no-incremental`. Verify: 0 warnings, 0 errors.
-- [ ] 2.2 Run the suites per project, one after another, in Release. Verify, each with 0 skipped:
+- [x] 2.2 Run the suites per project, one after another, in Release. Verify, each with 0 skipped:
       client **391**, unit **2582**, integration **222**, rendering **1211**. Then
       `openspec validate --all --strict` after the last commit.
-- [ ] 2.3 Run the audit as `audit.yml` does. Pack with `CI=true`, and diff each nuspec against the
+- [x] 2.3 Run the audit as `audit.yml` does. Pack with `CI=true`, and diff each nuspec against the
       `umbraco-floor-2026-12` pack (task 6.2). Verify:
       - the audit exits 0, with 0 accepted;
       - the pack exits 0;
       - the only nuspec difference is the version, `19.0.0-rc1` → `19.0.0`;
       - every package is stable, so `A_stable_package_requires_no_prerelease` took its stable branch.
+
+      *(Sections 2.1–2.3, done 2026-12-12 at `ce48a7f`, SDK 11.0.101, with `CI=true`. No TestSite was listening.
+      - Client build, then `--no-incremental` Release build: **0 warnings, 0 errors**.
+      - Suites, one after another, 0 skipped and 0 failed: client **391**, unit **2582**, integration **222**, rendering **1211**. Every package is now stable (`19.0.0`), so `A_stable_package_requires_no_prerelease` took its stable branch inside the unit run, and passed.
+      - Audit: 10 projects, 0 findings accepted by a suppression, "No known advisories in the graph", exit 0.
+      - Pack: exit 0. `nuspec-local-diff.py` (scratchpad) against the `umbraco-floor-2026-12` pack (its task 6.2). It compares every metadata element, the dependencies, the framework references and the file lists, with the version normalised. All five packages show "metadata+deps same; files same": the only difference is `19.0.0-rc1` → `19.0.0`. The tool was shown able to fire: the 17 pack against the 18 pack reports the description and every Umbraco range.
+      - `openspec validate --all --strict`: 28 passed. The worktree is clean.)*
 
 ## 3. Review and merge
 
