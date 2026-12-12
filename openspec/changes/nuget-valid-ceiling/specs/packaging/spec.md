@@ -42,11 +42,14 @@ must start with a letter. `-0.0` has two labels, so it is SemVer 2 and accepted.
 
 **`-0.0` admits exactly one prerelease of the next major that `-0` excluded, and that is accepted
 deliberately:** `{next}.0.0-0` with build metadata, such as `19.0.0-0+abc`. Metadata makes a
-version SemVer 2, so nuget.org would hold it as a package, and it sorts below `-0.0`. No ceiling
-nuget.org accepts can exclude it, because `-0` is refused and a dependency bound may not carry
-metadata. Umbraco has never published a prerelease whose label starts with a digit. Every other
-prerelease nuget.org can hold sorts above `-0.0`: a single-label prerelease there must start
-with a letter, which sorts above any number, and `0.0` is the lowest label of more than one part.
+version SemVer 2, so nuget.org would hold it as a package, and it sorts below `-0.0`. No
+exclusive ceiling written at the next major that nuget.org accepts can exclude it: `-0` is
+refused, and a dependency bound may not carry metadata. An inclusive maximum at the top of this
+major could exclude it, and is not used, because it would replace a ceiling a reader can
+understand with a meaningless number to exclude a form Umbraco has never published. Every other
+prerelease nuget.org can hold sorts at or above `-0.0`, so the exclusive bound excludes it: a
+single-label prerelease there must start with a letter, which sorts above any number, and `0.0`
+is the lowest label of more than one part.
 
 **The ceiling makes each package that declares it SemVer 2 on nuget.org**, which hides it from
 NuGet clients older than 4.3. That is accepted, because no host this package supports is that

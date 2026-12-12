@@ -480,8 +480,9 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     /// <c>-0</c> is the lowest label in NuGet's order, but nuget.org refuses it, and refused
     /// <c>19.0.0</c> for it. <c>-0.0</c> is SemVer 2, which nuget.org accepts, and it sorts below
     /// every prerelease of the next major that nuget.org can hold but one: <c>{major+1}.0.0-0</c>
-    /// with build metadata, which the metadata makes SemVer 2. No ceiling nuget.org accepts can
-    /// exclude that one, and Umbraco has never published a label starting with a digit
+    /// with build metadata, which the metadata makes SemVer 2. No exclusive ceiling at the next
+    /// major that nuget.org accepts can exclude that one (an inclusive maximum at the top of this
+    /// major could, and is rejected), and Umbraco has never published a label starting with a digit
     /// (nuget-valid-ceiling, design D1).
     /// </para>
     /// <para>
@@ -675,7 +676,7 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
             return $"'{high}' sorts below every Umbraco {next} prerelease, but nuget.org refuses it: a "
                 + "version with a single prerelease label must start with a letter there. It refused "
                 + $"uBookIt 19.0.0 for '20.0.0-0'. Write the ceiling as '{ceiling}', which is SemVer 2, "
-                + "so nuget.org accepts it, and still sorts below every Umbraco prerelease.";
+                + $"so nuget.org accepts it, and still sorts below every Umbraco {next} prerelease.";
         }
 
         if (order == 0 && label == "0.0")

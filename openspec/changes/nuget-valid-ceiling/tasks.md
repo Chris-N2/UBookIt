@@ -21,7 +21,9 @@
       - the bound binding releases from here on.
       6 of the 7 scenarios carried verbatim. NARROWED, deliberately, at QA round 1: the opening
       SHALL and *The bound excludes the next major's prereleases* now name the one exception,
-      `{next}.0.0-0+metadata`, which no ceiling nuget.org accepts can exclude. Recorded in the
+      `{next}.0.0-0+metadata`, which no exclusive ceiling at the next major that nuget.org
+      accepts can exclude (narrowed at QA round 2: an inclusive maximum at the top of this major
+      could, and design D1 rejects it). Recorded in the
       proposal as a narrowing. SUPERSEDED, deliberately: "the ceiling that excludes them is
       … `19.0.0-0`" becomes `19.0.0-0.0`, with a new paragraph saying why not `-0` and what `-0.0`
       costs (SemVer 2). ADDED: *The ceiling is one nuget.org accepts*. Nothing else
@@ -86,6 +88,15 @@
       - **#7:** `CeilingFault` has a metadata branch (2 cases).
       - **#8:** the registration is re-classed.
       Unit now **2607**: 2582 + 25 new, the 23 above plus the 2 metadata cases.
+
+- [x] 4.6 QA round 2 (REJECT) fixes, treated as new code:
+      - **#9:** round 1's "no ceiling nuget.org accepts can exclude `-0+metadata`" was false. An
+        inclusive maximum at the top of this major can. Narrowed to exclusive ceilings at the next
+        major, everywhere it was said: the spec delta, design D1 (with the inclusive maximum added to
+        Rejected, with reasons), the proposal, task 1.3, the props comment and the XML remarks.
+      - **#10:** "sorts above `-0.0`" became "at or above".
+      - **#11:** `CeilingFault` now says "every Umbraco {next} prerelease".
+      - **#12:** wrapping.
 
 ## 5. The other lines
 
