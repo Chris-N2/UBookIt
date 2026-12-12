@@ -33,19 +33,24 @@ that affect 17.8.0, which was uBookIt's floor:
   don't pass access checks;
 - GHSA-348f-9mg8-rhv4: sensitive member property values exposed through the Examine members index.
 
-The first three affect Umbraco 17.8.2 and every earlier 17 release, and the fourth affects 17.4.0 to
-17.8.1. Umbraco fixed them all in 17.8.3, released on 8 December 2026. Umbraco lists them on the
-*Security* tab of its GitHub repository. A site could install uBookIt on a vulnerable Umbraco; it
-can no longer.
+The first three affect Umbraco 17.8.2 and every earlier 17 release; Umbraco fixed them in 17.8.3,
+released on 8 December 2026. The fourth affects 17.4.0 to 17.8.1; Umbraco fixed it in 17.8.2, on 17
+November. So 17.8.3 is the first release with all four fixes. Umbraco lists them on the *Security*
+tab of its GitHub repository. A site could install uBookIt on a vulnerable Umbraco; it can no
+longer.
+
+**After upgrading Umbraco, rebuild the Members index** from the *Examine Management* dashboard.
+Umbraco's advisory for GHSA-348f-9mg8-rhv4 says the upgrade stops sensitive values entering the
+index, but values already in it stay there until it is rebuilt.
 
 **Upgrade `Umbraco.Cms` itself to 17.8.3 first**, then update uBookIt. If you update uBookIt first,
 your package manager raises only the Umbraco packages uBookIt depends on and leaves the rest where
 they are. Umbraco's packages are meant to stay on one version.
 
 **Run your site on .NET runtime 10.0.16 or later.** uBookIt cannot require a runtime; your host
-decides which one runs the site. .NET 10.0.16 fixes GHSA-xgmw-vgg5-rr4v (**critical**, remote code
-execution through QUIC) and GHSA-jhxf-6qff-p2jg (high, denial of service), both present in 10.0.15
-and every earlier .NET 10.
+decides which one runs the site. .NET 10.0.16 fixes GHSA-xgmw-vgg5-rr4v (**critical**: remote code
+execution through QUIC, on Windows) and GHSA-jhxf-6qff-p2jg (high: denial of service, on every
+platform). Both are present in 10.0.15 and every earlier .NET 10.
 
 Nothing else is asked of you. No published API is added, removed or changed, there is no schema
 change, and no configuration changes.

@@ -1,7 +1,7 @@
 ## Why
 
 `umbraco-floor-2026-12` merged on `main` (PR #86, `aba4544`; archived in #89, `c527edf`). It:
-- raised the 17 line's floor to Umbraco **17.8.3**, the release that fixes Umbraco's advisories
+- raised the 17 line's floor to Umbraco **17.8.3**, the first release with the fixes for Umbraco's advisories
   GHSA-hc7g-c67f-wc4c, GHSA-mh26-8rwf-43rv, GHSA-25pj-q9w9-69px and GHSA-348f-9mg8-rhv4, all of
   which affect the old floor 17.8.0;
 - bounded the line at `18.0.0-0`;
@@ -53,4 +53,7 @@ constraint of its own.
 
 - `Directory.Build.props` (`<Version>`), `README.md`, `docs/publishing.md` and `CHANGELOG.md`, as in
   item 1 and item 2.
+- `docs/getting-started.md` `:30`: a bare install's failure is no longer called "a version
+  conflict". Once `19.0.0` is the newest stable, the restore fails with NU1202, "not compatible"
+  (QA round 1).
 - nuget.org: the five uBookIt packages at `17.8.0`.
