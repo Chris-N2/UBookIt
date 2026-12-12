@@ -21,7 +21,8 @@ published version keeps the metadata it shipped with. A claim that uBookIt runs 
 therefore still supportable from those four versions alone, and from nothing newer.
 
 So every `Umbraco.Cms.*` dependency a published uBookIt package declares SHALL carry an **upper
-bound excluding the next Umbraco major, its prereleases included**, and that bound SHALL be present
+bound excluding the next Umbraco major, its prereleases included** (with the one exception stated
+below), and that bound SHALL be present
 in the packed nuspec rather than only in the repository, because the nuspec is the only copy a
 consumer's resolver ever sees.
 
@@ -29,21 +30,28 @@ consumer's resolver ever sees.
 ceiling written as the release (`19.0.0`) still admits every one of its prereleases (`19.0.0-rc1`).
 That happened: a site on an Umbraco 19 release candidate that installed uBookIt without naming a
 version was given an 18.x, which installed without complaint and did not work. The ceiling that
-excludes them is the lowest prerelease of the next major that nuget.org will hold,
-`19.0.0-0.0`. Versions published before this was corrected keep the ceiling they shipped with,
-for the reason the retrofit paragraph gives.
+excludes them is the lowest version of the next major that nuget.org accepts as a
+dependency bound, `19.0.0-0.0`. Versions published before this was corrected keep the ceiling
+they shipped with, for the reason the retrofit paragraph gives.
 
 **It is `-0.0`, not `-0`, because nuget.org refuses `-0`.** The ceiling was first written
 `19.0.0-0`, the lowest prerelease in NuGet's own order, and nuget.org refused the first release
 that carried it. Its manifest check requires a version that is not SemVer 2 (no metadata and a
 single prerelease label) to be readable by NuGet 2.x clients, and to those a prerelease label
-must start with a letter. `-0.0` has two labels, so it is SemVer 2 and accepted. It still sorts
-below every prerelease of the next major nuget.org can hold: a single-label prerelease there
-starts with a letter, which sorts above any number, and `0.0` is the lowest label of more than
-one part. **The ceiling therefore makes each package that declares it SemVer 2 on
-nuget.org**, which hides it from NuGet clients older than 4.3. That is accepted, because no
-host this package supports is that old. A package that declares no Umbraco range is not
-affected.
+must start with a letter. `-0.0` has two labels, so it is SemVer 2 and accepted.
+
+**`-0.0` admits exactly one prerelease of the next major that `-0` excluded, and that is accepted
+deliberately:** `{next}.0.0-0` with build metadata, such as `19.0.0-0+abc`. Metadata makes a
+version SemVer 2, so nuget.org would hold it as a package, and it sorts below `-0.0`. No ceiling
+nuget.org accepts can exclude it, because `-0` is refused and a dependency bound may not carry
+metadata. Umbraco has never published a prerelease whose label starts with a digit. Every other
+prerelease nuget.org can hold sorts above `-0.0`: a single-label prerelease there must start
+with a letter, which sorts above any number, and `0.0` is the lowest label of more than one part.
+
+**The ceiling makes each package that declares it SemVer 2 on nuget.org**, which hides it from
+NuGet clients older than 4.3. That is accepted, because no host this package supports is that
+old. A package that declares no Umbraco range is not itself SemVer 2, but `UBookIt` depends on
+packages that are, so such a client cannot install it either.
 
 **That ceiling is itself a prerelease version**, and NuGet's pack-time check that a stable package
 names no prerelease dependency (NU5104) reads upper bounds as well as lower ones, so it refuses the
@@ -86,7 +94,8 @@ published with, so this requirement binds releases from here on and says nothing
 
 - **WHEN** a packed dependency's range is inspected
 - **THEN** it excludes every prerelease of the next Umbraco major, such as a beta or release
-  candidate, as well as its releases
+  candidate, as well as its releases, apart from the one exception stated above
+  (`{next}.0.0-0` with build metadata)
 - **AND** a ceiling that admits any of them fails the suite, naming the dependency and saying that
   the range admits prereleases of the next major
 
@@ -129,7 +138,7 @@ applies. This is NuGetGallery's `ManifestValidator` and its legacy-client check:
 
 - the package's own version SHALL be SemVer 2 (it carries metadata, or its prerelease part has
   more than one dot-separated label), or SHALL match
-  `^\d+(\.\d+){0,3}(-[a-z][0-9a-z-]*)?$`, case-insensitive;
+  `^\d+(\s*\.\s*\d+){0,3}(-[a-z][0-9a-z-]*)?$`, case-insensitive;
 - each dependency's minimum and maximum SHALL carry no `+metadata`, and SHALL meet the same rule.
 
 The rule is reimplemented from the gallery's source rather than taken from a NuGet package, and it

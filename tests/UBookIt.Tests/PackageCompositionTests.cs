@@ -446,9 +446,11 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     /// <para>
     /// <b>And not <c>{major+1}.0.0-0</c></b>, which that change first chose (its design D2):
     /// <c>-0</c> is the lowest label in NuGet's order, but nuget.org refuses it, and refused
-    /// <c>19.0.0</c> for it. <c>-0.0</c> is SemVer 2, which nuget.org accepts, and it still sorts
-    /// below every prerelease of the next major that nuget.org can hold (nuget-valid-ceiling,
-    /// design D1).
+    /// <c>19.0.0</c> for it. <c>-0.0</c> is SemVer 2, which nuget.org accepts, and it sorts below
+    /// every prerelease of the next major that nuget.org can hold but one: <c>{major+1}.0.0-0</c>
+    /// with build metadata, which the metadata makes SemVer 2. No ceiling nuget.org accepts can
+    /// exclude that one, and Umbraco has never published a label starting with a digit
+    /// (nuget-valid-ceiling, design D1).
     /// </para>
     /// <para>
     /// The expected majors are derived from the declared version rather than written down, so
@@ -543,6 +545,8 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     [InlineData("18.0.0.0-0", "nugetorg")]
     [InlineData("18.0-0.0", "spelling")]
     [InlineData("18.0.0.0-0.0", "spelling")]
+    [InlineData("18.0.0-0.0+abc", "metadata")]
+    [InlineData("18.0.0+abc", "metadata")]
     [InlineData("eighteen", "unparseable")]
     [InlineData("18.x", "unparseable")]
     public void A_wrong_ceiling_is_explained_in_the_direction_it_is_wrong(string high, string branch)
@@ -554,6 +558,7 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
             ["release"] = "A release ceiling admits every Umbraco 18.0.0 prerelease",
             ["prerelease"] = "A prerelease ceiling other than 18.0.0-0.0 admits the Umbraco 18.0.0 prereleases",
             ["nugetorg"] = "nuget.org refuses it",
+            ["metadata"] = "carries build metadata",
             ["spelling"] = "is 18.0.0-0.0 spelled differently",
             ["unparseable"] = "is not a version this guard can compare",
         };
@@ -600,6 +605,12 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     {
         ArgumentNullException.ThrowIfNull(high);
 
+        if (high.Contains('+', StringComparison.Ordinal))
+        {
+            return $"'{high}' carries build metadata, which nuget.org refuses on a dependency bound, "
+                + $"so the package could not be published. Write the ceiling as '{ExpectedCeiling(major)}'.";
+        }
+
         var dash = high.IndexOf('-', StringComparison.Ordinal);
         var numeric = (dash < 0 ? high : high[..dash]).Split('+')[0];
         var label = dash < 0 ? null : high[(dash + 1)..].Split('+')[0];
@@ -632,7 +643,7 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
             return $"'{high}' sorts below every Umbraco {next} prerelease, but nuget.org refuses it: a "
                 + "version with a single prerelease label must start with a letter there. It refused "
                 + $"uBookIt 19.0.0 for '20.0.0-0'. Write the ceiling as '{ceiling}', which is SemVer 2, "
-                + "so nuget.org accepts it, and still sorts below every prerelease it can hold.";
+                + "so nuget.org accepts it, and still sorts below every Umbraco prerelease.";
         }
 
         if (order == 0 && label == "0.0")
@@ -890,9 +901,10 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     }
 
     /// <summary>
-    /// The lowest version of the next Umbraco major that nuget.org will hold:
-    /// <c>{major+1}.0.0-0.0</c>. <c>-0</c> sorts lower in NuGet's order, but nuget.org refuses it
-    /// (<see cref="Every_version_a_packed_nuspec_names_is_one_nuget_org_accepts"/>).
+    /// The ceiling: <c>{major+1}.0.0-0.0</c>, the lowest version of the next Umbraco major that
+    /// nuget.org accepts as a dependency bound. <c>-0</c> sorts lower in NuGet's order, but nuget.org
+    /// refuses it (<see cref="Every_version_a_packed_nuspec_names_is_one_nuget_org_accepts"/>).
+    /// The one prerelease it admits is <c>{major+1}.0.0-0+metadata</c> (design D1).
     /// </summary>
     internal static string ExpectedCeiling(int major) => $"{major + 1}.0.0-0.0";
 

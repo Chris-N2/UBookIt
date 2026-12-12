@@ -221,8 +221,9 @@ The summary marks the package *refused*, and the log carries nuget.org's reason 
 
    Check every package ID. A version just accepted can take some minutes to appear there, so the
    summary is the first word, not the feed.
-2. **If nothing was published, the version number is still free.** Fix the cause in a change of
-   its own, through QA, and merge it. Then delete the tag and tag the fix's merge commit with the
+2. **If nothing was published, the version number is still free.** If the cause was outside the
+   packages (a `5xx`, a `429`, an outage), re-run the job and change nothing. Otherwise fix the
+   cause in a change of its own, through QA, and merge it. Then delete the tag and tag the fix's merge commit with the
    same version, as in *Tag the release*:
 
    ```powershell

@@ -12,22 +12,27 @@ guard. It does not revisit D2's aim, which stands.
 
 The new ceiling has to:
 - be accepted by nuget.org;
-- sort below every prerelease of the next major nuget.org can hold;
+- sort below every prerelease of the next major nuget.org can hold, as far as any accepted
+  ceiling can;
 - sort above every version of this major.
 
 `-0.0` meets all three:
 - **Accepted:** two labels make it SemVer 2 (`IsSemVer2` is "has metadata or more than one
   release label"), and the gallery's check passes any SemVer 2 version.
-- **Lowest:** a single-label prerelease must start with a letter on nuget.org (the legacy
-  pattern), and every letter sorts above a numeric identifier. Among labels of more than one part,
-  `0.0` is the lowest. Umbraco's actual prereleases (`-beta…`, `-rc1`, `-rc.1`) all start with a
-  letter.
+- **Lowest:** without metadata, a single-label prerelease must start with a letter on nuget.org
+  (the legacy pattern), and every letter sorts above a numeric identifier. Among labels of more
+  than one part, `0.0` is the lowest. Umbraco's actual prereleases (`-beta…`, `-rc1`, `-rc.1`) all
+  start with a letter.
+- **The one exception (QA round 1):** `{next}.0.0-0+metadata` is SemVer 2 through its metadata,
+  so nuget.org holds it, and it sorts below `-0.0`. No accepted ceiling excludes it: `-0` is
+  refused, and a dependency bound may not carry metadata. It is admitted deliberately, and the
+  spec says so. Umbraco has never published a digit-led label.
 - **Above this major:** every `{this}.x` sorts below anything `{next}.0.0`.
 
 Rejected:
 - **`{next}.0.0-a`.** It is not SemVer 2 and keeps legacy clients, but it admits any prerelease
   whose label sorts below `a`. Any SemVer 2 label starting with a digit does, `20.0.0-0.1` for
-  example. It is narrower in a way that is hard to state.
+  example. That is a whole class of labels, where `-0.0` admits one version (`-0+metadata`).
 - **`{next}.0.0`,** the pre-D2 ceiling. It re-admits the RCs that D2 was made to exclude.
 - **Dropping the ceiling.** Excluded by the packaging requirement.
 
