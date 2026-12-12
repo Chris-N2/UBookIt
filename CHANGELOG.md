@@ -18,6 +18,70 @@ See [the versioning note](README.md#versions-and-the-api-promise).
 
 ---
 
+## 18.7.0
+
+### What you have to do
+
+**uBookIt now requires Umbraco 18.3.3 or later.** Umbraco has published four security advisories
+that affect 18.3.0, which was uBookIt's floor:
+
+- GHSA-hc7g-c67f-wc4c (**high**): the Delivery API can return content protected with Public Access
+  after protection is added to an ancestor;
+- GHSA-mh26-8rwf-43rv (**high**): external login auto-linking keeps a user or member whose sign-in
+  `OnExternalLogin` refused;
+- GHSA-25pj-q9w9-69px: output caching can serve Delivery API and website responses to callers who
+  don't pass access checks;
+- GHSA-348f-9mg8-rhv4: sensitive member property values exposed through the Examine members index.
+
+The first three affect Umbraco 18.3.2 and every earlier 18 release, and the fourth affects 18.3.1 and
+earlier. Umbraco fixed them all in 18.3.3, released on 8 December 2026. Umbraco lists them on the
+*Security* tab of its GitHub repository. A site could install uBookIt on a vulnerable Umbraco; it
+can no longer.
+
+**Upgrade `Umbraco.Cms` itself to 18.3.3 first**, then update uBookIt. If you update uBookIt first,
+your package manager raises only the Umbraco packages uBookIt depends on and leaves the rest where
+they are. Umbraco's packages are meant to stay on one version.
+
+**Run your site on .NET runtime 10.0.16 or later.** uBookIt cannot require a runtime; your host
+decides which one runs the site. .NET 10.0.16 fixes GHSA-xgmw-vgg5-rr4v (**critical**, remote code
+execution through QUIC) and GHSA-jhxf-6qff-p2jg (high, denial of service), both present in 10.0.15
+and every earlier .NET 10.
+
+**Install it with `dotnet add package UBookIt --version "18.*"`.** With uBookIt for Umbraco 19
+released, a bare `dotnet add package UBookIt` picks a `19.x`, and on an Umbraco 18 site the restore
+fails because it requires .NET 11.
+
+Nothing else is asked of you. No published API is added, removed or changed, there is no schema
+change, and no configuration changes.
+
+**Going back to `18.6.x` afterwards works** on Umbraco 18.3.3, which those releases accept, and their
+other minimums are met by what Umbraco 18.3.3 brings. **It does bring back
+`Microsoft.Bcl.Cryptography` 10.0.2**, with GHSA-jhxf-6qff-p2jg, because `18.6.x` does not declare the
+fixed version. A site that goes back should reference `Microsoft.Bcl.Cryptography` 10.0.16 itself.
+
+### What changed
+
+- **The packages refuse Umbraco 19, its betas and release candidates included.** NuGet orders a
+  prerelease before its release, so the upper bound `18.6.1` and earlier declare, `19.0.0`, admitted
+  every Umbraco 19 prerelease. On an Umbraco 19 release candidate one of those installs without
+  complaint and does not work: opening the uBookIt section shows Umbraco's sign-in prompt. The bound
+  is now `19.0.0-0`, which comes before all of them.
+- **`UBookIt.Persistence` and `UBookIt.Web` declare `Microsoft.Bcl.Cryptography` 10.0.16.** It
+  reaches them through `Microsoft.IdentityModel.Tokens`, whose newest version still asks for 10.0.2,
+  and no Umbraco release raises it. A package manager then resolves the fixed version.
+- **`UBookIt.Persistence` references the ASP.NET Core shared framework**, as every Umbraco site
+  already does. Its restore now leaves out the packages that framework supplies, as a site's does.
+  This changes nothing on a site.
+- **No behaviour change.** Bookings, availability, the booking page, emails, the backoffice screens
+  and the delivery API behave as in `18.6.1`.
+
+### For contributors
+
+- **Building needs a 10.0.4xx .NET SDK.** `global.json` now pins `10.0.400`, because no 10.0.3xx SDK
+  carries runtime 10.0.16.
+
+---
+
 ## 18.6.1 — 2026-11-16
 
 ### What you have to do
