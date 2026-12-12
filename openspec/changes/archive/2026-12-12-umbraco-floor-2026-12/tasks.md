@@ -307,14 +307,34 @@
       - Re-verified: builds at 0/0 on main and v19; unit 2575, 2569 and 2582; audit clean; validate
         28/28.
       - One optional cosmetic nit: `GHSA-fq9x` is not spelled in full. Left as it is.)*
-- [ ] 7.2 Push the three branches and open PRs; merge each once its CI is green and QA has approved.
+- [x] 7.2 Push the three branches and open PRs; merge each once its CI is green and QA has approved.
       Verify: PR numbers, run IDs and merge SHAs recorded.
-- [ ] 7.3 Run the `audit` workflow on demand after all three merge. Verify: green on every line, with
+      *(2026-12-12. Each PR ran two `verify` jobs, and all passed:
+      - **#86 → `main`:** runs 48974966131 and 48974969683; merged as `aba4544`.
+      - **#87 → `dev/v18`:** runs 48974972794 and 48974977221; merged as `a7ada75`.
+      - **#88 → `dev/v19`:** runs 48974978272 and 48974981886; merged as `318cd89`.
+      Merge commits, without `--delete-branch`, because the heads were checked out in worktrees.)*
+- [x] 7.3 Run the `audit` workflow on demand after all three merge. Verify: green on every line, with
       no `Accepted advisory` notices; run ID recorded.
-- [ ] 7.4 Archive on each line, after an outward search of `openspec/specs`, README and `docs/` for
+      *(Run 48975431096 (workflow_dispatch on `main`): `lines`, `audit (main)`, `audit (dev/v18)` and
+      `audit (dev/v19)` all succeeded. Each line's local audit had already reported 0 findings
+      accepted by a suppression.)*
+- [x] 7.4 Archive on each line, after an outward search of `openspec/specs`, README and `docs/` for
       any sentence the change falsifies (`17.8.0`, `18.3.0`, `19.0.0-rc1` as floors; "not refused";
       `19.*-*`; `10.0.3`). Verify: `openspec validate --all --strict` passes on each line, and the
       search result is recorded.
+      *(Searched on `main` with the patterns above, plus `20.0.0)`, `19.0.0)`, `18.0.0)`, and a second
+      pass for version literals, `.0.0-0`, `sdk.version` and "feature band" in `openspec/specs`. Every
+      hit is one of:
+      - an example: `release-publishing`'s `19.0.0-rc1` tag scenarios; `publishing.md` 178/186/244/248;
+      - history: `publishing.md:156`, ImageSharp;
+      - this change's own text: `publishing.md:171`; `packaging` 1010–1041, the modified
+        requirement's carried paragraphs;
+      - an unrelated sense of the words: `delivery-api`'s "absent, not refused"; `bookings`' "after
+        17.0.0".
+      The continuous-integration toolchain requirement names no band value. Nothing outside the
+      change is falsified. README and `docs/` were already searched in 3.1, 5.1 and 6.1. Each line
+      is archived on its own closeout branch.)*
 - [ ] 7.5 Then the release changes, **17.8.0 / 18.7.0 / 19.0.0**, with 19.0.0 published no later than
       18.7.0. Their changelogs owe: the four Umbraco advisories and the new floors; the
       `Bcl.Cryptography` declaration; that sites must run .NET runtime **10.0.16 / 11.0.1** or later
