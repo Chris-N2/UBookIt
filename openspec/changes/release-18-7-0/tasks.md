@@ -22,7 +22,9 @@
       - **"going back works"**: the `18.6.1` entry says 18.6.0 and 18.6.1 declare the same
         third-party versions, and `umbraco-floor-2026-12` task 5.2's nuspec diff shows them unchanged
         apart from the Umbraco range and the new `Bcl.Cryptography` declaration;
-      - **the RC observation**: `release-17-7-1` round 1;
+      - **the RC observation**: QA round 1 found that `release-17-7-1` round 1 observed only a
+        restore, not the sign-in prompt. The clause was replaced with "not built for that Umbraco and
+        not supported there", in the entry, README `:187` and *Getting started* `:14`;
       - **"no 10.0.3xx SDK carries runtime 10.0.16"**: .NET 10.0.16 shipped SDKs 10.0.405 and
         10.0.116, as `umbraco-floor-2026-12` QA round 1 verified.
       Guards: see 2.2.)*
