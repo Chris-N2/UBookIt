@@ -12,9 +12,9 @@
          prerelease before its release, so 18.0.0 would admit every Umbraco 18 beta and release
          candidate. Not 18.0.0-0 either, though it sorts lower: nuget.org refuses a single prerelease
          label starting with a digit, and refused uBookIt 19.0.0 for 20.0.0-0. -0.0 is SemVer 2, so
-         nuget.org accepts it, and it sorts below
-         every prerelease of 18 that nuget.org can hold except 18.0.0-0 with build metadata,
-         which no ceiling nuget.org accepts can exclude; Umbraco has never published one.
+         nuget.org accepts it, and it sorts below every
+         prerelease of 18 that nuget.org can hold except 18.0.0-0 with build metadata. No exclusive
+         ceiling at 18 that nuget.org accepts can exclude that one, and Umbraco has never published it.
          Being a prerelease, it trips NU5104 at pack, which the projects declaring these ranges
          suppress; PackageCompositionTests checks what NU5104 did. -->
     <PackageVersion Include="Umbraco.Cms" Version="[17.8.3,18.0.0-0.0)" />
