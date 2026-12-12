@@ -134,6 +134,13 @@ vulnerable reaches it at 19.0.0, but the reference is added there too:
 Like the earlier framework references (`crypto-advisories-2026-10` D6), it is permanent. Core stays
 framework-free.
 
+**Amended at apply: `UBookIt.Tests.Integration` gets the same reference.** It references only Core
+and Persistence, and a referenced project's framework reference does not make the referencing
+project prune. So after Persistence was fixed, this test project still restored `Identity.Core`
+10.0.12, and the audit, which covers test projects, failed on it. The project hosts Persistence as a
+site does, so it now restores as one does. `UBookIt.Tests`, the Rendering suite and the ThemeFixture
+already had the reference.
+
 *Proof at apply* comes from each project's restore graph (`project.assets.json` or `dotnet list`),
 not from the nuspecs:
 - `Bcl.Cryptography` resolves to the fixed version wherever it appears;
