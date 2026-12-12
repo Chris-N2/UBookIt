@@ -1,9 +1,9 @@
 ## Why
 
 `umbraco-floor-2026-12` merged on `main` (PR #86, `aba4544`; archived in #89, `c527edf`). It:
-- raised the 17 line's floor to Umbraco **17.8.3**, the first release with the fixes for Umbraco's advisories
-  GHSA-hc7g-c67f-wc4c, GHSA-mh26-8rwf-43rv, GHSA-25pj-q9w9-69px and GHSA-348f-9mg8-rhv4, all of
-  which affect the old floor 17.8.0;
+- raised the 17 line's floor to Umbraco **17.8.3**, the first release with the fixes for Umbraco's
+  advisories GHSA-hc7g-c67f-wc4c, GHSA-mh26-8rwf-43rv, GHSA-25pj-q9w9-69px and
+  GHSA-348f-9mg8-rhv4, all of which affect the old floor 17.8.0;
 - bounded the line at `18.0.0-0`;
 - declared `Microsoft.Bcl.Cryptography` 10.0.16.
 
@@ -23,7 +23,8 @@ constraint of its own.
 
    README `:186` stays: "`17.1.2` to `17.7.1`" is history.
 2. **A `17.8.0` changelog entry, undated until live.** It leads with what a site must do:
-   - Umbraco 17.8.3 or later, with the four advisories and their 17 ranges;
+   - Umbraco 17.8.3 or later, with the four advisories, their 17 ranges and their fix versions;
+   - rebuild the Members index after upgrading, as GHSA-348f-9mg8-rhv4 says;
    - upgrade `Umbraco.Cms` first;
    - run .NET runtime 10.0.16 or later: GHSA-xgmw-vgg5-rr4v (critical) and GHSA-jhxf-6qff-p2jg
      (high);
