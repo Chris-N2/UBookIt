@@ -590,7 +590,7 @@ public class VersionTruthTests
             + "correct; it no longer needs excusing, only counting. The entry stays because "
             + "this guard accounts for every mention, not only the doubtful ones."),
 
-        ("CHANGELOG.md", "nuget.org", 3,
+        ("CHANGELOG.md", "nuget.org", 4,
             "Added in `release-17-1-0`, and all three VERIFIED against the feed rather than "
             + "reasoned about: GET https://api.nuget.org/v3-flatcontainer/ubookit/index.json and "
             + "…/ubookit.core/index.json both return exactly [17.0.0, 17.0.1] — so \"those versions "
@@ -616,7 +616,11 @@ public class VersionTruthTests
             + "mutant is verified — reproduced with a mutation that provably applied. Asserting "
             + "the change cannot see this; only a rebuild can.\n"
             + "So a mutation result is evidence only when BOTH hold: the file demonstrably "
-            + "changed, and the assembly was built from the source under test."),
+            + "changed, and the assembly was built from the source under test.\n"
+            + "3 -> 4 at `nuget-valid-ceiling`: the undated entry says nuget.org lists the three "
+            + "packages declaring an Umbraco range as SemVer 2 packages. A BEHAVIOURAL fact about "
+            + "the host, read from NuGetGallery's source (`SemVerLevelKey.ForPackage`: a package is "
+            + "SemVer 2 if any dependency bound is). It says nothing about what has been published."),
 
         ("openspec/specs/packaging/spec.md", "nuget.org", 8,
             "Arrived at SYNC, not written by hand — `release-17-0-1`'s requirements moved into "
@@ -669,7 +673,7 @@ public class VersionTruthTests
             + "The count is exact, so a later requirement cannot bring in a publication claim "
             + "under an allowance granted for these."),
 
-        ("docs/publishing.md", "nuget.org", 21,
+        ("docs/publishing.md", "nuget.org", 28,
             "The publishing runbook names the feed as a DESTINATION — what nuget.org will "
             + "not let you undo, where the Trusted Publishing policy lives, how to tell when "
             + "indexing has finished — and, since publication, as a RECORD: its "
@@ -709,7 +713,15 @@ public class VersionTruthTests
             + "policy problem can surface at the token exchange as well as at the push. ADDED, a "
             + "BEHAVIOURAL fact about the host, from Microsoft Learn's Trusted Publishing page: "
             + "`nuget.org marks a policy inactive` when its owning organization is locked or "
-            + "deleted, or its creator leaves it. It says nothing about what has been published."),
+            + "deleted, or its creator leaves it. It says nothing about what has been published.\n"
+            + "21 -> 28 at `nuget-valid-ceiling`: the subsection `When nuget.org refuses a package`. "
+            + "ADDED, six INSTRUCTIONS about the host's behaviour on a refusal (the heading; what a "
+            + "refused push does; where nuget.org's reason appears; the flat-container URL to check; "
+            + "that nuget.org takes no second package under a spent version; the guard that applies "
+            + "nuget.org's version rule) and one RECORD: that nuget.org refused 19.0.0 on 2026-12-12 "
+            + "and nothing was published. That record was VERIFIED against the feed: every package's "
+            + "flat-container index listed no 19.0.0 after the refused run, and the run log shows "
+            + "the refused push was its first."),
     ];
 
     /// <summary>
