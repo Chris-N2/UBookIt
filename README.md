@@ -16,7 +16,7 @@ The version keeps uBookIt on the line for your Umbraco major. Without it the new
 chosen, which is for a later Umbraco, and the restore fails.
 
 Run the site, and uBookIt installs its schema on first boot. It needs **SQL Server** (not SQLite)
-and Umbraco 17.8.0 or later. The full requirements are further down, and
+and Umbraco 17.8.3 or later. The full requirements are further down, and
 [Getting started](https://github.com/Chris-N2/UBookIt/blob/17.7.1/docs/getting-started.md) walks through the rest of the setup, from your first
 resource to a booking arriving by email.
 
@@ -183,7 +183,7 @@ a breaking change.
 
 | | |
 |---|---|
-| **Umbraco** | **17.8.0 or later, and not 18 or anything after it** — from `17.1.2` the packages say so, so your package manager refuses any released Umbraco 18 or later instead of installing on it. (A *prerelease* of Umbraco 18 comes before the 18.0.0 release in version order, and is not refused.) Not 13, and not the 14–16 STS line. For Umbraco 18, install uBookIt `18.x`. On a site below 17.8.0, installing uBookIt raises the Umbraco packages it depends on and leaves the rest where they are; **upgrade `Umbraco.Cms` itself to 17.8.0 first** so every Umbraco package stays on one version. |
+| **Umbraco** | **17.8.3 or later, and not 18 or anything after it** — the packages say so, so your package manager refuses Umbraco 18 or later, its betas and release candidates included, instead of installing on it. (Releases from `17.1.2` refuse a released Umbraco 18; only the newest also refuse its prereleases, which come before the 18.0.0 release in version order.) Not 13, and not the 14–16 STS line. For Umbraco 18, install uBookIt `18.x`. On a site below 17.8.3, installing uBookIt raises the Umbraco packages it depends on and leaves the rest where they are; **upgrade `Umbraco.Cms` itself to 17.8.3 first** so every Umbraco package stays on one version. |
 | **.NET** | 10.0 |
 | **Database** | **SQL Server 2019 or later**, including LocalDB and Azure SQL. SQLite is not supported, including the SQLite database a `dotnet new umbraco` site gives you by default. |
 
