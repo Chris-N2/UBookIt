@@ -53,7 +53,7 @@
   <!-- Every Umbraco site references the shared framework, and the SDK prunes the packages it
        contains from any project that does. Without this reference this project's restore kept
        Microsoft.Extensions.Identity.Core where a site's never would. On the 17 and 18 lines that
-       was 10.0.12 (GHSA-47j5-f64q-w7xc), so the audit disagreed with every site the package ships
+       was 10.0.12 (GHSA-47j5-f64q-w7xc, GHSA-fq9x), so the audit disagreed with every site the package ships
        to. On this line it is 11.0.1 at Umbraco 19.0.0, which is not vulnerable; the reference keeps
        the restore the same shape as a site's, and the source the same on every line. Permanent, like the references in
        UBookIt, UBookIt.Backoffice and UBookIt.Web (umbraco-floor-2026-12, design D4). -->

@@ -11,7 +11,7 @@ start with [the delivery API](delivery-api.md).
 
 | | |
 |---|---|
-| **Umbraco** | 19.0.0 or later, and below 20; its betas and release candidates are refused too. For Umbraco 17 or 18, install uBookIt `17.x` or `18.x`. uBookIt `19.0.0-rc1` does not refuse an Umbraco 20 release candidate, so it would install there and not work. |
+| **Umbraco** | 19.0.0 or later, and below 20; its betas and release candidates are refused too. For Umbraco 17 or 18, install uBookIt `17.x` or `18.x`. uBookIt `19.0.0-rc1` does not refuse an Umbraco 20 release candidate, so it would install there, though it is not built for that Umbraco and is not supported there. |
 | **.NET** | 11.0 |
 | **Database** | **SQL Server 2019 or later**, including LocalDB and Azure SQL. SQLite is not supported, and that includes the SQLite database a new `dotnet new umbraco` site uses by default. |
 
