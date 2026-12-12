@@ -4,7 +4,7 @@
 - raised the 18 line's floor to Umbraco **18.3.3**, the first release with the fixes for Umbraco's
   advisories GHSA-hc7g-c67f-wc4c, GHSA-mh26-8rwf-43rv, GHSA-25pj-q9w9-69px and
   GHSA-348f-9mg8-rhv4, all of which affect the old floor 18.3.0;
-- bounded the line at `19.0.0-0`, so Umbraco 19 release candidates are refused;
+- bounded the line at `19.0.0-0.0`, so Umbraco 19 release candidates are refused;
 - declared `Microsoft.Bcl.Cryptography` 10.0.16.
 
 None of that is published: nuget.org's newest 18 is `18.6.1`, which still installs on a vulnerable
@@ -14,6 +14,11 @@ A floor raise asks a site to change its host, so it ships as a **minor**, `18.7.
 three release changes: `19.0.0` on `dev/v19`, this one, and `17.8.0` on `main`. **It is published no
 later than 19.0.0, never before it.** This line's README and *Getting started* say a bare install
 picks a `19.x`, and that is true only once a stable 19 exists.
+
+
+> **Amended by `nuget-valid-ceiling` (2026-12-12).** The ceiling was first written here as `19.0.0-0`.
+> nuget.org refuses that form, and refused `19.0.0` for `20.0.0-0`, so this release ships
+> `19.0.0-0.0`. Its tag goes on `nuget-valid-ceiling`'s merge commit, not this change's.
 
 ## What Changes
 
@@ -34,7 +39,7 @@ picks a `19.x`, and that is true only once a stable 19 exists.
    - going back to `18.6.x` works, but brings back `Bcl.Cryptography` 10.0.2 unless the site declares
      10.0.16 itself.
 
-   *What changed* covers the `19.0.0-0` ceiling and why it matters (an `18.6.1` installs on an
+   *What changed* covers the `19.0.0-0.0` ceiling and why it matters (an `18.6.1` installs on an
    Umbraco 19 RC, but is not built for it), the `Bcl.Cryptography` declaration, and the
    shared-framework reference. The README `:187` and *Getting started* `:14` caveats get the same
    wording. Their earlier "does not work" was never observed for a published `18.x` (QA round 1).
