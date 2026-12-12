@@ -280,7 +280,7 @@
 
 ## 7. QA, merge, archive
 
-- [ ] 7.1 QA in a fresh subagent: one reviewer covering all three branches, reused across rounds.
+- [x] 7.1 QA in a fresh subagent: one reviewer covering all three branches, reused across rounds.
       Hand over the claims (builds, test counts, audit output, nuspec diffs, guard mutations, live
       observations) for it to verify, not trust. Allow reverted mutations. Treat each round's fixes as
       new code. Verify: APPROVE.
@@ -299,7 +299,14 @@
       v19 (unobserved cases), and GHSA-fq9x named in the Persistence comment. Commits: main
       `3166170`/`e05520f`, v18 `28279ff`, v19 `9f1330b`. After that: main and v19 rebuilt at 0/0; unit
       2575 and 2582; validate 28/28 on all three.
-      #1 is answered by 4.2, 5.2 and 6.2. Round 3 pending.)*
+      #1 is answered by 4.2, 5.2 and 6.2.
+
+      Round 3: **APPROVE**, at main `95a5d29`, v18 `544f5e1`, v19 `49b9193`.
+      - QA accepted the backoffice pass on the record. On main's running 17.8.3 site it confirmed
+        `F8S3VRSV` server-side: the DBO Granted slots on 2026-12-21 have a gap from 09:15 to 10:45.
+      - Re-verified: builds at 0/0 on main and v19; unit 2575, 2569 and 2582; audit clean; validate
+        28/28.
+      - One optional cosmetic nit: `GHSA-fq9x` is not spelled in full. Left as it is.)*
 - [ ] 7.2 Push the three branches and open PRs; merge each once its CI is green and QA has approved.
       Verify: PR numbers, run IDs and merge SHAs recorded.
 - [ ] 7.3 Run the `audit` workflow on demand after all three merge. Verify: green on every line, with
