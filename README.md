@@ -183,7 +183,7 @@ a breaking change.
 
 | | |
 |---|---|
-| **Umbraco** | **17.8.3 or later, and not 18 or anything after it** — the packages say so, so your package manager refuses Umbraco 18 or later, its betas and release candidates included, instead of installing on it. (Releases from `17.1.2` refuse a released Umbraco 18; only the newest also refuse its prereleases, which come before the 18.0.0 release in version order.) Not 13, and not the 14–16 STS line. For Umbraco 18, install uBookIt `18.x`. On a site below 17.8.3, installing uBookIt raises the Umbraco packages it depends on and leaves the rest where they are; **upgrade `Umbraco.Cms` itself to 17.8.3 first** so every Umbraco package stays on one version. |
+| **Umbraco** | **17.8.3 or later, and not 18 or anything after it** — the packages say so, so your package manager refuses Umbraco 18 or later, its betas and release candidates included, instead of installing on it. (uBookIt `17.1.2` to `17.7.1` refuse only a released Umbraco 18, because a prerelease comes before the 18.0.0 release in version order, so on an Umbraco 18 release candidate one of those installs without complaint and does not work.) Not 13, and not the 14–16 STS line. For Umbraco 18, install uBookIt `18.x`. On a site below 17.8.3, installing uBookIt raises the Umbraco packages it depends on and leaves the rest where they are; **upgrade `Umbraco.Cms` itself to 17.8.3 first** so every Umbraco package stays on one version. |
 | **.NET** | 10.0 |
 | **Database** | **SQL Server 2019 or later**, including LocalDB and Azure SQL. SQLite is not supported, including the SQLite database a `dotnet new umbraco` site gives you by default. |
 
