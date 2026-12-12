@@ -46,21 +46,34 @@
 
 ## 2. Guards on `main`
 
-- [ ] 2.1 `PackageCompositionTests.The_bound_admits_this_major_and_excludes_the_next` expects
+- [x] 2.1 `PackageCompositionTests.The_bound_admits_this_major_and_excludes_the_next` expects
       `{major+1}.0.0-0`. Rewrite `CeilingFault` and `A_wrong_ceiling_is_explained_in_the_direction_it_is_wrong`
       per design D2's table, with a new "release" branch. Each case asserts its own text and the
       absence of every other branch's text. Correct the remarks that describe a prerelease ceiling as
       a fault. Verify:
       - green against the packed 1.4 output;
       - packing with one range's ceiling put back to `18.0.0` turns the guard red, with the
-        release-ceiling explanation; then revert.
-- [ ] 2.2 Add the stable-package guard (design D3, spec scenario *A stable package requires no
+        release-ceiling explanation; then revert.      *(`PackageCompositionTests`: **47 passed** (the theory grew from 11 to 16 cases, and
+      `A_dependency_version_is_read_as_its_bounds` adds 6). Mutation A, with Persistence's EFCore range
+      back at `[17.8.3,18.0.0)`: exactly 1 red, `The_bound_admits_this_major_and_excludes_the_next`:
+      "`…stops at '18.0.0', not '18.0.0-0'. A release ceiling admits every Umbraco 18.0.0 prerelease,
+      because a prerelease comes before its release in version order…`". Reverted; `git diff` of the
+      file is empty.)*
+- [x] 2.2 Add the stable-package guard (design D3, spec scenario *A stable package requires no
       prerelease*) to `PackageCompositionTests`. Verify:
       - green;
       - a floor changed to a prerelease (e.g. `[17.8.3-rc,18.0.0-0)` in `Directory.Packages.props`)
         turns it red, naming the package and dependency; then revert;
       - a prerelease upper bound on a non-Umbraco dependency (e.g. `Microsoft.Bcl.Cryptography`
-        `[10.0.16,11.0.0-0)`) turns it red; then revert. Confirm each revert by comparing the file.
+        `[10.0.16,11.0.0-0)`) turns it red; then revert. Confirm each revert by comparing the file.      *(Green. Mutation B, with EFCore at `[17.8.3-rc,18.0.0-0)`: exactly 1 red,
+      `A_stable_package_requires_no_prerelease`: "`UBookIt.Persistence -> Umbraco.Cms.Persistence.EFCore
+      '[17.8.3-rc, 18.0.0-0)' requires at least '17.8.3-rc', a prerelease.`" Mutation C, with
+      `Bcl.Cryptography` at `[10.0.16,11.0.0-0)`: exactly 1 red, naming Persistence and Web: "`…is
+      bounded by '11.0.0-0', a prerelease that is not the next Umbraco major's ceiling…`". Each was
+      applied through a script that refuses to run if the file did not change, and each was reverted
+      with `git checkout` and confirmed by `git diff --quiet`. **Design change at apply:** on a line
+      whose declared version is a prerelease (v19 until its release change), the guard asserts that
+      every packed package is a prerelease instead of passing over nothing. D3 is amended.)*
 
 ## 3. Documentation on `main`
 
