@@ -24,6 +24,9 @@ does not select a prerelease.
    Umbraco 20, and the runbook's prerelease-label examples.
 2. **A `19.0.0` changelog entry, undated until live.** It leads with what a site must do:
    - Umbraco 19.0.0 or later, and why;
+   - the fix for GHSA-348f-9mg8-rhv4 is in Umbraco 19 from `19.0.0-rc2`, per Umbraco's release
+     notes, and the Members index must be rebuilt after upgrading. The rebuild is unconditional, as
+     in the advisory (QA rounds 1 and 2);
    - upgrade `Umbraco.Cms` first;
    - run .NET runtime 11.0.1 or later: GHSA-xgmw-vgg5-rr4v (critical, QUIC remote code execution)
      and GHSA-jhxf-6qff-p2jg (high);

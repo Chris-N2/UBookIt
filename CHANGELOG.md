@@ -33,9 +33,11 @@ GHSA-348f-9mg8-rhv4 (sensitive member property values exposed through the Examin
 in `19.0.0-rc2`, so `19.0.0-rc1` lacks it. A site still on a release candidate should move to 19.0.0
 whatever it does with uBookIt.
 
-**If your site ran Umbraco `19.0.0-rc1`, rebuild the Members index after upgrading**, from the
-*Examine Management* dashboard. Umbraco's advisory for GHSA-348f-9mg8-rhv4 says the upgrade stops
-sensitive values entering the index, but values already in it stay there until it is rebuilt.
+**After upgrading Umbraco, rebuild the Members index** from the *Examine Management* dashboard.
+Umbraco's advisory for GHSA-348f-9mg8-rhv4 says the upgrade stops sensitive values entering the
+index, but values already in it stay there until it is rebuilt. That includes values written while
+the site ran an earlier affected Umbraco, such as 17.4.0 to 17.8.1, 18.3.1 or earlier, or
+`19.0.0-rc1`.
 
 **Upgrade `Umbraco.Cms` itself to 19.0.0 first**, then update uBookIt. If you update uBookIt first,
 your package manager raises only the Umbraco packages uBookIt depends on and leaves the rest where
