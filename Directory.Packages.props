@@ -8,22 +8,25 @@
   <ItemGroup>
     <!-- Umbraco 17 (LTS) — keep all Umbraco.Cms.* packages on the same version.
          The floor, 17.8.3, is the lowest release fixing GHSA-hc7g, GHSA-mh26, GHSA-25pj and
-         GHSA-348f. The ceiling is 18.0.0-0, not 18.0.0: NuGet orders a prerelease before its
-         release, so 18.0.0 would admit every Umbraco 18 beta and release candidate. 18.0.0-0 is the
-         lowest version 18.0.0 can have. Being a prerelease, it trips NU5104 at pack, which the
-         projects declaring these ranges suppress; PackageCompositionTests checks what NU5104 did. -->
-    <PackageVersion Include="Umbraco.Cms" Version="[17.8.3,18.0.0-0)" />
-    <PackageVersion Include="Umbraco.Cms.Api.Common" Version="[17.8.3,18.0.0-0)" />
-    <PackageVersion Include="Umbraco.Cms.Api.Management" Version="[17.8.3,18.0.0-0)" />
-    <PackageVersion Include="Umbraco.Cms.Web.Common" Version="[17.8.3,18.0.0-0)" />
-    <PackageVersion Include="Umbraco.Cms.Web.Website" Version="[17.8.3,18.0.0-0)" />
-    <PackageVersion Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="[17.8.3,18.0.0-0)" />
+         GHSA-348f. The ceiling is 18.0.0-0.0, not 18.0.0: NuGet orders a
+         prerelease before its release, so 18.0.0 would admit every Umbraco 18 beta and release
+         candidate. Not 18.0.0-0 either, though it sorts lower: nuget.org refuses a single prerelease
+         label starting with a digit, and refused uBookIt 19.0.0 for 20.0.0-0. -0.0 is SemVer 2, so
+         nuget.org accepts it, and it sorts below every prerelease of 18 that nuget.org can hold.
+         Being a prerelease, it trips NU5104 at pack, which the projects declaring these ranges
+         suppress; PackageCompositionTests checks what NU5104 did. -->
+    <PackageVersion Include="Umbraco.Cms" Version="[17.8.3,18.0.0-0.0)" />
+    <PackageVersion Include="Umbraco.Cms.Api.Common" Version="[17.8.3,18.0.0-0.0)" />
+    <PackageVersion Include="Umbraco.Cms.Api.Management" Version="[17.8.3,18.0.0-0.0)" />
+    <PackageVersion Include="Umbraco.Cms.Web.Common" Version="[17.8.3,18.0.0-0.0)" />
+    <PackageVersion Include="Umbraco.Cms.Web.Website" Version="[17.8.3,18.0.0-0.0)" />
+    <PackageVersion Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="[17.8.3,18.0.0-0.0)" />
     <PackageVersion Include="Microsoft.ICU.ICU4C.Runtime" Version="72.1.0.3" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Persistence (EF Core aligned with Umbraco 17.8.x / .NET 10: 17.8.3 requires EF Core >= 10.0.12) -->
-    <PackageVersion Include="Umbraco.Cms.Persistence.EFCore" Version="[17.8.3,18.0.0-0)" />
+    <PackageVersion Include="Umbraco.Cms.Persistence.EFCore" Version="[17.8.3,18.0.0-0.0)" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.12" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12" />
   </ItemGroup>
