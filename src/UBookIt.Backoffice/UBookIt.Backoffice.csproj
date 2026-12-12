@@ -17,6 +17,11 @@
   </PropertyGroup>
 
 
+  <!-- NU5104 refuses the Umbraco ranges' prerelease ceiling; see UBookIt.Persistence.csproj. -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);NU5104</NoWarn>
+  </PropertyGroup>
+
   <!-- Central package management - no versions -->
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />

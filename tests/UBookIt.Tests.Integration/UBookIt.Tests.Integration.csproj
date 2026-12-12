@@ -20,6 +20,14 @@
     <ProjectReference Include="..\..\src\UBookIt.Persistence\UBookIt.Persistence.csproj" />
   </ItemGroup>
 
+  <!-- Persistence runs inside an Umbraco site, which always has the shared framework, so this
+       project restores as one does: the SDK prunes what the framework supplies. Without it the
+       restore kept Microsoft.Extensions.Identity.Core 10.0.12 (GHSA-47j5, GHSA-fq9x) that no site
+       loads, and the audit failed on a package no site receives (umbraco-floor-2026-12, D4). -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>

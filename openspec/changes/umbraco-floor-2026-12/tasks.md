@@ -1,15 +1,22 @@
 ## 1. Toolchain and dependencies on `main` (branch `umbraco-floor-2026-12`)
 
-- [ ] 1.1 `global.json`: `sdk.version` `10.0.300` → `10.0.400`, keeping `rollForward: latestPatch`
+- [x] 1.1 `global.json`: `sdk.version` `10.0.300` → `10.0.400`, keeping `rollForward: latestPatch`
       (design D5). Verify:
       - `dotnet --version` in the repo root prints a 10.0.4xx SDK;
       - `Assert-LineParity.ps1`'s own tests (`LineParityScriptTests`) are green.
-- [ ] 1.2 `Directory.Packages.props`: every `Umbraco.Cms*` range → `[17.8.3,18.0.0-0)`, with the
+      *(2026-12-12: `dotnet --version` in the root prints **10.0.405**. Before the change it
+      failed with "SDK not found" (exit 155). The parity tests are run with the unit suite in 4.1.)*
+- [x] 1.2 `Directory.Packages.props`: every `Umbraco.Cms*` range → `[17.8.3,18.0.0-0)`, with the
       comments updated. Add `Microsoft.Bcl.Cryptography` 10.0.16 with a comment giving the advisory,
       the path (`Microsoft.IdentityModel.Tokens`) and the EXIT (design D4). EF Core stays 10.0.12.
       Verify: restore is clean (no NU1605); every `project.assets.json` holds exactly one
       `Umbraco.Cms*` version, 17.8.3.
-- [ ] 1.3 `UBookIt.Persistence.csproj`: add the `Microsoft.Bcl.Cryptography` reference and
+      *(Restore exit 0, no NU1605. Every project that reaches Umbraco holds exactly 17.8.3; EF Core
+      SqlServer is 10.0.12 wherever it appears. **Instrument note:** the first edit of this file was a
+      multi-line string replace that silently matched nothing (CRLF against LF), so the
+      `Bcl.Cryptography` entry was missing. Restore caught it with NU1010, and the entry was then
+      added with the Edit tool and confirmed with `git diff`.)*
+- [x] 1.3 `UBookIt.Persistence.csproj`: add the `Microsoft.Bcl.Cryptography` reference and
       `<FrameworkReference Include="Microsoft.AspNetCore.App" />`. `UBookIt.Web.csproj`: add the
       `Microsoft.Bcl.Cryptography` reference. Verify (design D4):
       - in every packable and test project's restored graph, `Microsoft.Bcl.Cryptography` resolves to
@@ -18,10 +25,24 @@
         no longer holds that package;
       - the audit (`scripts/ci/Assert-NoVulnerablePackages.ps1`) exits 0 with **0 accepted** findings
         (record the summary line).
-- [ ] 1.4 `<NoWarn>$(NoWarn);NU5104</NoWarn>` in `UBookIt.Backoffice.csproj`,
+      *(From each `project.assets.json`: `Bcl.Cryptography` **10.0.16** in UBookIt, Backoffice,
+      Persistence, Web, the TestSite and all four test projects; Core has none. `Identity.Core` is
+      in no graph, and it is in every one of those projects' `packagesToPrune`.
+      **Found at apply, beyond the design:** `UBookIt.Tests.Integration` still restored
+      `Identity.Core` 10.0.12 (GHSA-47j5, and the high GHSA-fq9x), because it references only Core
+      and Persistence and had no shared framework of its own. A framework reference does not make a
+      referencing project prune. It got `<FrameworkReference Include="Microsoft.AspNetCore.App" />`,
+      the same reasoning as Persistence, since it hosts Persistence as a site does. Design D4 is
+      amended to say so.
+      Audit: `audited 10 project(s) in UBookIt.slnx (Debug, Release); 0 finding(s) accepted by a
+      suppression` / `No known advisories in the graph.`, exit 0.)*
+- [x] 1.4 `<NoWarn>$(NoWarn);NU5104</NoWarn>` in `UBookIt.Backoffice.csproj`,
       `UBookIt.Persistence.csproj` and `UBookIt.Web.csproj`, each with a comment naming the
       `-0` ceiling and the replacement guard (design D3). Verify: `dotnet pack -c Release` with
       `CI=true` succeeds, and the packed nuspecs carry `[17.8.3, 18.0.0-0)`.
+      *(Client built first, then `dotnet pack UBookIt.slnx -c Release` with `CI=true`: exit 0, no
+      warnings, five packages. Every Umbraco dependency in Backoffice, Persistence and Web reads
+      `[17.8.3, 18.0.0-0)`. The full comparison with 17.7.1 is in 4.3.)*
 
 ## 2. Guards on `main`
 
