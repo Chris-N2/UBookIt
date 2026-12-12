@@ -100,13 +100,18 @@
 
 ## 5. The other lines
 
-- [ ] 5.1 This is the `dev/v19` port of the change applied on `main` first. `main` holds its
+- [x] 5.1 This is the `dev/v19` port of the change applied on `main` first. `main` holds its
       record for the other lines; this line's own record is sections 1–4 above.
 
 ## 6. Review and merge
 
-- [ ] 6.1 QA (`qa-review`): one subagent for all three lines, reused across rounds. Verify:
+- [x] 6.1 QA (`qa-review`): one subagent for all three lines, reused across rounds. Verify:
       APPROVE.
+      *(QA: APPROVE WITH NITS at round 3, 2026-12-12; one reviewer for all three lines. Round 1
+      REJECT (#1-#8), round 2 REJECT (#9, introduced by the round-1 fix; #10-#12). Two NITs left
+      unchanged by choice: #13 the Rejected entry could say "a bound at the top of this major" to
+      cover an exclusive one too; #14 uneven wrapping in the props comment. The reviewer's
+      brute force: 3,256 accepted exclusive `{next}.0.0-…` ceilings, none excludes `-0+metadata`.)*
 - [ ] 6.2 Push the three branches and open the PRs. Verify: CI green.
 - [ ] 6.3 Merge each with a merge commit, without `--delete-branch`. Verify: the push runs are
       green. Record the three merge SHAs: they are the ones to tag.
