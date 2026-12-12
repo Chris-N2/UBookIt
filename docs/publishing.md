@@ -208,6 +208,40 @@ one `global.json` value line parity lets differ, so each line moves on its own.
    symbols; if you re-ran to repair symbols, check the package page. The job never checks out
    the repository, so no code from it runs while the key exists.
 
+**When nuget.org refuses a package.** The push of a package nuget.org refuses ends the job.
+The summary marks the package *refused*, and the log carries nuget.org's reason (for example
+`400 … invalid Version`). The packages pushed before it stay published.
+
+1. **Find out what was published.** Read the run summary, then confirm on the feed. A refused
+   push publishes nothing, but a package pushed before it does:
+
+   ```powershell
+   curl https://api.nuget.org/v3-flatcontainer/ubookit.core/index.json
+   ```
+
+   Check every package ID. A version just accepted can take some minutes to appear there, so the
+   summary is the first word, not the feed.
+2. **If nothing was published, the version number is still free.** If the cause was outside the
+   packages (a `5xx`, a `429`, an outage), re-run the job and change nothing. Otherwise fix the
+   cause in a change of its own, through QA, and merge it. Then delete the tag and tag the fix's
+   merge commit with the same version, as in *Tag the release*:
+
+   ```powershell
+   git push origin :refs/tags/19.0.0
+   git tag -d 19.0.0
+   ```
+
+   The undated changelog entry can still be corrected, because nothing has shipped under it.
+3. **If any package was published, its version is spent.** nuget.org will not take a second,
+   different package under the same ID and version. A re-run publishes the rest only if the cause
+   was outside the packages, such as an outage. If the packages have to change, release the next
+   patch with every package, so the five stay in lockstep.
+
+This happened to `19.0.0` on 2026-12-12. nuget.org refused `UBookIt.Backoffice`, the first push,
+for its Umbraco ceiling `20.0.0-0`. Nothing was published, and the release was re-tagged after the
+fix (`nuget-valid-ceiling`). `PackageCompositionTests` now applies nuget.org's version rule to the
+packed nuspecs.
+
 **What that replaces, and what it does not.** From a fresh clone, every time:
 - the stale-artifact and commit-SHA problems below cannot arise;
 - of *Verify, do not assume*, the run itself checks each package's version, repository, commit,

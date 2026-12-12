@@ -63,21 +63,32 @@
       advice was conditional; #8 records. One NIT left unchanged by choice: "That includes" could
       be read as assuming the index survives a major upgrade; the instruction is unconditional.)*
 
-- [ ] 3.2 Push this branch and open the PR into `dev/v19`. Verify: the PR's CI is green.
-- [ ] 3.3 Merge with a merge commit, without `--delete-branch`. Verify: the merge's push run is green.
-      Record the merge SHA: it is the one to tag.
+      *(2026-12-12: the merge below was made, but it is NOT the commit to tag. The 19.0.0 publish
+      was refused by nuget.org for the ceiling `20.0.0-0`. Nothing was published and the 19.0.0 tag
+      was deleted. Every line had the same `-0` ceiling, so `19.0.0` is tagged on the merge commit of
+      `nuget-valid-ceiling`, which moves it to `20.0.0-0.0`. 3.2 and 3.3 below record this
+      change's own PR; 4.1 uses that change's merge SHA.)*
+
+- [x] 3.2 Push this branch and open the PR into `dev/v19`. Verify: the PR's CI is green.
+      *(PR #92 into `dev/v19`; CI green.)*
+- [x] 3.3 Merge with a merge commit, without `--delete-branch`. Verify: the merge's push run is green.
+      *(Merged at `4ffccbc1`; the push run was green. **This is NOT the commit to tag**: nuget.org
+      refused this merge's `19.0.0` packages for the `-0` ceiling, and the tag was deleted. Tag
+      `nuget-valid-ceiling`'s merge on this line, recorded in its task 6.3.)*
 
 ## 4. Publish
 
-- [ ] 4.1 Chris pushes the tag `19.0.0` on the merge commit, by explicit SHA, and runs the `curl` from
+- [ ] 4.1 Chris pushes the tag `19.0.0` on `nuget-valid-ceiling`'s merge commit on this line
+      (its task 6.3), by explicit SHA, and runs the `curl` from
       *Tag the release* before approving. Verify: the `publish` run starts, and the `curl` returns
       `200`.
 - [ ] 4.2 Before approving, check the run's `packages` artifact (downloaded to
-      `artifacts\packages-v19`): five `19.0.0` packages, with the nuspecs as in 2.3.
+      `artifacts\packages-v19`): five `19.0.0` packages, with the nuspecs as in 2.3 except
+      the `Umbraco.Cms.*` ceilings, which are `20.0.0-0.0` (`nuget-valid-ceiling` task 4.3).
 - [ ] 4.3 Chris approves, with both Trusted Publishing policies left enabled. Verify: the publish job
       succeeds.
 - [ ] 4.4 Confirm `19.0.0` per package on the flat container, and how nuget.org's package page shows
-      the `[19.0.0, 20.0.0-0)` range.
+      the `[19.0.0, 20.0.0-0.0)` range.
 
 ## 5. Close
 

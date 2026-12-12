@@ -8,23 +8,27 @@
   <ItemGroup>
     <!-- Umbraco 19 (STS) — keep all Umbraco.Cms.* packages on the same version.
          The floor, 19.0.0, is Umbraco 19's first release; it carries the fixes for GHSA-hc7g,
-         GHSA-mh26 and GHSA-25pj, which reached the 19 line in 19.0.0-rc4. The ceiling is 20.0.0-0,
-         not 20.0.0: NuGet orders a prerelease before its release, so 20.0.0 would admit every
-         Umbraco 20 beta and release candidate. 20.0.0-0 is the lowest version 20.0.0 can have.
+         GHSA-mh26 and GHSA-25pj, which reached the 19 line in 19.0.0-rc4. The ceiling is
+         20.0.0-0.0, not 20.0.0: NuGet orders a prerelease before its release, so 20.0.0 would
+         admit every Umbraco 20 beta and release candidate. Not 20.0.0-0 either, though it sorts
+         lower: nuget.org refuses a single prerelease label starting with a digit, and refused
+         uBookIt 19.0.0 for 20.0.0-0. -0.0 is SemVer 2, so nuget.org accepts it, and it sorts below every
+         prerelease of 20 that nuget.org can hold except 20.0.0-0 with build metadata. No exclusive
+         ceiling at 20 that nuget.org accepts can exclude that one, and Umbraco has never published it.
          Being a prerelease, it trips NU5104 at pack, which the projects declaring these ranges
          suppress; PackageCompositionTests checks what NU5104 did. -->
-    <PackageVersion Include="Umbraco.Cms" Version="[19.0.0,20.0.0-0)" />
-    <PackageVersion Include="Umbraco.Cms.Api.Common" Version="[19.0.0,20.0.0-0)" />
-    <PackageVersion Include="Umbraco.Cms.Api.Management" Version="[19.0.0,20.0.0-0)" />
-    <PackageVersion Include="Umbraco.Cms.Web.Common" Version="[19.0.0,20.0.0-0)" />
-    <PackageVersion Include="Umbraco.Cms.Web.Website" Version="[19.0.0,20.0.0-0)" />
-    <PackageVersion Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="[19.0.0,20.0.0-0)" />
+    <PackageVersion Include="Umbraco.Cms" Version="[19.0.0,20.0.0-0.0)" />
+    <PackageVersion Include="Umbraco.Cms.Api.Common" Version="[19.0.0,20.0.0-0.0)" />
+    <PackageVersion Include="Umbraco.Cms.Api.Management" Version="[19.0.0,20.0.0-0.0)" />
+    <PackageVersion Include="Umbraco.Cms.Web.Common" Version="[19.0.0,20.0.0-0.0)" />
+    <PackageVersion Include="Umbraco.Cms.Web.Website" Version="[19.0.0,20.0.0-0.0)" />
+    <PackageVersion Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="[19.0.0,20.0.0-0.0)" />
     <PackageVersion Include="Microsoft.ICU.ICU4C.Runtime" Version="72.1.0.3" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Persistence (EF Core major aligned with Umbraco 19 / .NET 11: 19.0.0 requires EF Core and OpenApi >= 11.0.1) -->
-    <PackageVersion Include="Umbraco.Cms.Persistence.EFCore" Version="[19.0.0,20.0.0-0)" />
+    <PackageVersion Include="Umbraco.Cms.Persistence.EFCore" Version="[19.0.0,20.0.0-0.0)" />
     <!-- Used directly: UBookIt.Web calls AddOpenApi/AddSchemaTransformer and
          UBookIt.Backoffice implements IOpenApiOperationTransformer. It arrives
          transitively through Umbraco 19 too, but a package we compile against is a

@@ -2,7 +2,7 @@
 
 `umbraco-floor-2026-12` merged on `dev/v19` (PR #88, `318cd89`; archived in #91, `440bec8`). It
 raised the 19 line's floor to Umbraco **19.0.0**, released by Umbraco on 2026-12-10, and so ended the
-line's prerelease period. It also bounded the line at `20.0.0-0`, declared
+line's prerelease period. It also bounded the line at `20.0.0-0.0`, declared
 `Microsoft.Bcl.Cryptography` 11.0.1, and moved EF Core and `Microsoft.AspNetCore.OpenApi` to 11.0.1.
 None of that is published: nuget.org's newest 19 is still `19.0.0-rc1`. That release accepts Umbraco's
 release candidates, which lack Umbraco's 8 December security fixes (in 19 from `19.0.0-rc4`), and it
@@ -12,6 +12,11 @@ This is the first of three release changes that follow the floor raise: `19.0.0`
 `dev/v18` and `17.8.0` on `main`. **19.0.0 is published no later than 18.7.0**, because v18's README
 now says a bare install picks a `19.x`. That is false until a stable 19 exists, since a bare install
 does not select a prerelease.
+
+
+> **Amended by `nuget-valid-ceiling` (2026-12-12).** The ceiling was first written here as `20.0.0-0`.
+> nuget.org refuses that form, and refused `19.0.0` for `20.0.0-0`, so this release ships
+> `20.0.0-0.0`. Its tag goes on `nuget-valid-ceiling`'s merge commit, not this change's.
 
 ## What Changes
 
@@ -34,7 +39,7 @@ does not select a prerelease.
    - going back to `19.0.0-rc1` works, but brings back `Bcl.Cryptography` 10.0.2 unless the site
      declares 11.0.1 itself.
 
-   *What changed* covers the `20.0.0-0` ceiling, the `Bcl.Cryptography` declaration, the
+   *What changed* covers the `20.0.0-0.0` ceiling, the `Bcl.Cryptography` declaration, the
    shared-framework reference, and the 11.0.1 minimums. Every advisory claim was checked against
    GitHub's advisory records on 2026-12-12. Umbraco's records list 17 and 18 versions only, so the
    entry cites Umbraco's release notes for the 19 line rather than a vulnerable range.
