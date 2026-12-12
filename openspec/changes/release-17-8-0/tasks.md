@@ -1,0 +1,74 @@
+## 1. The version and the entry
+
+- [x] 1.1 Branch `release-17-8-0` from `origin/main` at `c527edf`, with no upstream. Bump every row
+      of `docs/publishing.md`'s *Before any push* table from `17.7.1` to `17.8.0`, by exact
+      substring. Verify: the count of each replacement is recorded, and every `17.7.1` left over is
+      accounted for.
+      *(Done 2026-12-12 with the same exact-substring script as `release-19-0-0`:
+      - `<Version>`: 1;
+      - README: 20 documentation links, 4 screenshot URLs, and 1 *is at* sentence;
+      - runbook: 1 *is at* sentence, 2 copies of the `booking-flow.png` URL, `git tag` 1, and
+        `git push origin` 1.
+      Left over: README `:186`, "`17.1.2` to `17.7.1`", which is history.)*
+- [x] 1.2 Write the undated `17.8.0` entry (proposal item 2). Check every claim against the code, the
+      packed nuspecs and the advisory records. Verify: `ChangelogTests`, `VersionTruthTests`, the
+      documentation guards and `PackageCompositionTests` pass.
+      *(Advisory ranges were read from GitHub on 2026-12-12:
+      - hc7g, mh26 and 25pj: `>= 14.0.0, <= 17.8.2`, patched in 17.8.3;
+      - 348f: `>= 17.4.0, <= 17.8.1`, patched in 17.8.2;
+      - xgmw and jhxf: runtime `<= 10.0.15` → 10.0.16.
+      "Going back works": the `17.7.1` entry says it declares the same third-party versions as
+      17.7.0, and `umbraco-floor-2026-12` task 4.3's nuspec diff shows them unchanged apart from the
+      Umbraco range and the new `Bcl.Cryptography` declaration. Guards: see 2.2.)*
+
+## 2. Clean build and suites
+
+- [x] 2.1 Make sure no TestSite is running. Build the client, then
+      `CI=true dotnet build UBookIt.slnx -c Release --no-incremental`. Verify: 0 warnings, 0 errors.
+- [x] 2.2 Run the suites per project, one after another, in Release. Verify, each with 0 skipped:
+      client **391**, unit **2575**, integration **222**, rendering **1211**. Then
+      `openspec validate --all --strict` after the last commit.
+- [x] 2.3 Run the audit as `audit.yml` does. Pack with `CI=true`, and diff each nuspec against the
+      `umbraco-floor-2026-12` pack (task 4.3). Verify:
+      - the audit exits 0, with 0 accepted;
+      - the pack exits 0;
+      - the only nuspec difference is the version, `17.7.1` → `17.8.0`.
+
+      *(Sections 2.1–2.3, done 2026-12-12 at `88cfd66`, SDK 10.0.405, with `CI=true`. No TestSite was listening.
+      - Client build, then `--no-incremental` Release build: **0 warnings, 0 errors**.
+      - Suites, one after another, 0 skipped and 0 failed: client **391**, unit **2575**, integration **222**, rendering **1211**.
+      - Audit: 10 projects, 0 findings accepted by a suppression, "No known advisories in the graph", exit 0.
+      - Pack: exit 0. `nuspec-local-diff.py` (scratchpad) against the `umbraco-floor-2026-12` pack (its task 4.3). It compares every metadata element, the dependencies, the framework references and the file lists, with the version normalised. All five packages show "metadata+deps same; files same": the only difference is `17.7.1` → `17.8.0`. The tool was shown able to fire: the 17 pack against the 18 pack reports the description and every Umbraco range.
+      - `openspec validate --all --strict`: 28 passed. The worktree is clean.)*
+
+## 3. Review and merge
+
+- [x] 3.1 QA (`qa-review`) in one subagent, reused across rounds, covering `release-19-0-0`,
+      `release-18-7-0` and `release-17-8-0`. Verify: APPROVE.
+      *(3.1: APPROVE at QA round 3, 2026-12-12; one reviewer for all three release changes.
+      Round 1 REJECT: #1 the GHSA-348f fix versions (17.8.2 / 18.3.2); #2 the unobserved sign-in
+      claim on a 19 RC; #3 GHSA-xgmw is Windows-only; #4 the Members-index rebuild; #5 main
+      Getting started's "version conflict"; #6 a record gap. Round 2 REJECT: #7 the 19.0.0 rebuild
+      advice was conditional; #8 records. One NIT left unchanged by choice: "That includes" could
+      be read as assuming the index survives a major upgrade; the instruction is unconditional.)*
+
+- [ ] 3.2 Push this branch and open the PR into `main`. Verify: the PR's CI is green.
+- [ ] 3.3 Merge with a merge commit, without `--delete-branch`. Verify: the merge's push run is green.
+      Record the merge SHA: it is the one to tag.
+
+## 4. Publish
+
+- [ ] 4.1 Chris pushes the tag `17.8.0` on the merge commit, by explicit SHA, and runs the `curl` from
+      *Tag the release* before approving. Verify: the `publish` run starts, and the `curl` returns
+      `200`.
+- [ ] 4.2 Before approving, check the run's `packages` artifact (in `artifacts\packages-v17`): five
+      `17.8.0` packages, with the nuspecs as in 2.3.
+- [ ] 4.3 Chris approves, with both Trusted Publishing policies left enabled. Verify: the publish job
+      succeeds.
+- [ ] 4.4 Confirm `17.8.0` per package on the flat container, and how nuget.org's package page shows
+      the `[17.8.3, 18.0.0-0)` range.
+
+## 5. Close
+
+- [ ] 5.1 Stamp the entry's date.
+- [ ] 5.2 Archive last, after the unit suite and `openspec validate --all --strict`.
