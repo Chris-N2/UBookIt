@@ -1026,9 +1026,23 @@ published version keeps the metadata it shipped with. A claim that uBookIt runs 
 therefore still supportable from those four versions alone, and from nothing newer.
 
 So every `Umbraco.Cms.*` dependency a published uBookIt package declares SHALL carry an **upper
-bound excluding the next Umbraco major**, and that bound SHALL be present in the packed nuspec
-rather than only in the repository, because the nuspec is the only copy a consumer's resolver
-ever sees.
+bound excluding the next Umbraco major, its prereleases included**, and that bound SHALL be present
+in the packed nuspec rather than only in the repository, because the nuspec is the only copy a
+consumer's resolver ever sees.
+
+**A prerelease of the next major comes before that major's release in version order**, so a
+ceiling written as the release (`19.0.0`) still admits every one of its prereleases (`19.0.0-rc1`).
+That happened: a site on an Umbraco 19 release candidate that installed uBookIt without naming a
+version was given an 18.x, which installed without complaint and did not work. The ceiling that
+excludes them is the lowest prerelease of the next major, `19.0.0-0`. Versions published before
+this was corrected keep the ceiling they shipped with, for the reason the retrofit paragraph gives.
+
+**That ceiling is itself a prerelease version**, and NuGet's pack-time check that a stable package
+names no prerelease dependency (NU5104) reads upper bounds as well as lower ones, so it refuses the
+ceiling. The check cannot be left on, but what it guarded still holds: a stable uBookIt package
+SHALL NOT require a prerelease of anything. So the suite SHALL check, on the packed nuspecs, that a
+stable package's dependencies have no prerelease lower bound, and that the only prerelease upper
+bound is the next Umbraco major's ceiling described above.
 
 **This is a restriction and it can be wrong in a direction an open bound cannot** — a host major
 that would in fact have worked is refused. That is accepted deliberately rather than by default:
@@ -1059,6 +1073,21 @@ published with, so this requirement binds releases from here on and says nothing
 - **WHEN** a packed dependency's range is inspected
 - **THEN** it admits the Umbraco major this line targets, including its later minors and patches,
   and excludes the next major
+
+#### Scenario: The bound excludes the next major's prereleases
+
+- **WHEN** a packed dependency's range is inspected
+- **THEN** it excludes every prerelease of the next Umbraco major, such as a beta or release
+  candidate, as well as its releases
+- **AND** a ceiling that admits any of them fails the suite, naming the dependency and saying that
+  the range admits prereleases of the next major
+
+#### Scenario: A stable package requires no prerelease
+
+- **WHEN** a packed package whose own version is not a prerelease declares a dependency whose lower
+  bound is a prerelease, or whose upper bound is a prerelease other than the next Umbraco major's
+  ceiling
+- **THEN** the suite fails, naming the package and the dependency
 
 #### Scenario: A uBookIt package's own dependencies are not bounded by this
 
