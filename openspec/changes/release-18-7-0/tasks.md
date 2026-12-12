@@ -66,17 +66,22 @@
       `nuget-valid-ceiling`, which moves it to `19.0.0-0.0`. 3.2 and 3.3 below record this
       change's own PR; 4.1 uses that change's merge SHA.)*
 
-- [ ] 3.2 Push this branch and open the PR into `dev/v18`. Verify: the PR's CI is green.
-- [ ] 3.3 Merge with a merge commit, without `--delete-branch`. Verify: the merge's push run is green.
-      Record the merge SHA: it is the one to tag.
+- [x] 3.2 Push this branch and open the PR into `dev/v18`. Verify: the PR's CI is green.
+      *(PR #93 into `dev/v18`; CI green.)*
+- [x] 3.3 Merge with a merge commit, without `--delete-branch`. Verify: the merge's push run is green.
+      *(Merged at `7425715e`; the push run was green. **This is NOT the commit to tag**: it carries
+      the `-0` ceiling, for which nuget.org refused `19.0.0` from `dev/v19`'s matching merge. Tag
+      `nuget-valid-ceiling`'s merge on this line, recorded in its task 6.3.)*
 
 ## 4. Publish
 
 - [ ] 4.1 **Only once `19.0.0` is live** (`release-19-0-0` task 4.4). Chris pushes the tag `18.7.0`
-      on the merge commit, by explicit SHA, and runs the `curl` from *Tag the release* before
+      on `nuget-valid-ceiling`'s merge commit on this line
+      (its task 6.3), by explicit SHA, and runs the `curl` from *Tag the release* before
       approving. Verify: the `publish` run starts, and the `curl` returns `200`.
 - [ ] 4.2 Before approving, check the run's `packages` artifact (in `artifacts\packages-v18`): five
-      `18.7.0` packages, with the nuspecs as in 2.3.
+      `18.7.0` packages, with the nuspecs as in 2.3 except
+      the `Umbraco.Cms.*` ceilings, which are `19.0.0-0.0` (`nuget-valid-ceiling` task 4.3).
 - [ ] 4.3 Chris approves, with both Trusted Publishing policies left enabled. Verify: the publish job
       succeeds.
 - [ ] 4.4 Confirm `18.7.0` per package on the flat container.

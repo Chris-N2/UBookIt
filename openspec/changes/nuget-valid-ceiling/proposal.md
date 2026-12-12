@@ -11,7 +11,7 @@ lines, so `18.7.0` and `17.8.0` would be refused the same way. They are merged b
 nuget.org applies a rule that nothing in this repository applies. It is in NuGetGallery's
 `ManifestValidator`: the package version and every dependency bound go through
 `ValidateVersionForLegacyClients`. A version that is not SemVer 2 (no metadata, and a single
-prerelease label) must match `^\d+(\.\d+){0,3}(-[a-z][0-9a-z-]*)?$`, case-insensitive, which NuGet
+prerelease label) must match `^\d+(\s*\.\s*\d+){0,3}(-[a-z][0-9a-z-]*)?$`, case-insensitive, which NuGet
 2.x clients can read. `20.0.0-0` has one label and it starts with a digit, so it fails.
 `dotnet pack`, the suites, the audit, CI and three QA rounds all use the NuGet client's rules,
 which accept it. An open item from the floor change, "check how nuget.org handles the `-0` range",
@@ -24,13 +24,19 @@ was never done.
   - `[18.3.3,19.0.0-0.0)`;
   - `[19.0.0,20.0.0-0.0)`.
 
-  `0.0` has two labels, so it is SemVer 2, and nuget.org accepts any SemVer 2 version. It still
-  sorts below every prerelease of the next major nuget.org can hold:
-  - a single-label prerelease has to start with a letter there;
+  `0.0` has two labels, so it is SemVer 2, and nuget.org accepts any SemVer 2 version. It sorts
+  below every prerelease of the next major nuget.org can hold but one:
+  - a single-label prerelease has to start with a letter there, unless it carries build metadata;
   - `0.0` is the lowest label with more than one part.
 
   So the range excludes every Umbraco beta and release candidate, as the floor change intended.
-  `X.0.0-0` itself can never be a package version on nuget.org, by the same rule.
+- **A deliberate narrowing (QA round 1).** `-0.0` admits one prerelease that `-0` excluded:
+  `{next}.0.0-0` with build metadata, such as `20.0.0-0+abc`. Metadata makes it SemVer 2, so
+  nuget.org would hold it, and it sorts below `-0.0`. No ceiling nuget.org accepts can exclude it,
+  because `-0` is refused and a bound may not carry metadata. Umbraco has never published a
+  prerelease whose label starts with a digit. The packaging requirement's "excludes the next
+  major's prereleases" is restated with this exception, rather than left claiming more than it
+  can.
 - **What it costs.** A dependency bound that is SemVer 2 makes nuget.org treat the package as
   SemVer 2. Such packages are hidden from NuGet clients older than 4.3 (2017). No .NET 10 or 11
   SDK, Visual Studio or `dotnet` CLI is that old. The changelog entries say so.

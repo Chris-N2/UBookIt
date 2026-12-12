@@ -72,8 +72,8 @@ fixed version. A site that goes back should reference `Microsoft.Bcl.Cryptograph
   complaint, but it is not built for that Umbraco and is not supported there. The bound is now
   `19.0.0-0.0`, which comes before all of them. That bound is a SemVer 2 version, so nuget.org lists
   `UBookIt.Backoffice`, `UBookIt.Persistence` and `UBookIt.Web` as SemVer 2 packages, which NuGet
-  clients older than 4.3 (2017) cannot see. Every .NET 10 SDK and Visual Studio version is newer
-  than that.
+  clients older than 4.3 (2017) cannot see. Every .NET 10 SDK, and every Visual Studio that can
+  build for .NET 10, is newer than that.
 - **`UBookIt.Persistence` and `UBookIt.Web` declare `Microsoft.Bcl.Cryptography` 10.0.16.** It
   reaches them through `Microsoft.IdentityModel.Tokens`, whose newest version still asks for 10.0.2,
   and no Umbraco release raises it. A package manager then resolves the fixed version.
