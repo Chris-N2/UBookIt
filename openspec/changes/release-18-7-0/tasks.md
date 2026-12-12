@@ -51,8 +51,15 @@
 
 ## 3. Review and merge
 
-- [ ] 3.1 QA (`qa-review`) in one subagent, reused across rounds, covering `release-19-0-0`,
+- [x] 3.1 QA (`qa-review`) in one subagent, reused across rounds, covering `release-19-0-0`,
       `release-18-7-0` and `release-17-8-0`. Verify: APPROVE.
+      *(3.1: APPROVE at QA round 3, 2026-12-12; one reviewer for all three release changes.
+      Round 1 REJECT: #1 the GHSA-348f fix versions (17.8.2 / 18.3.2); #2 the unobserved sign-in
+      claim on a 19 RC; #3 GHSA-xgmw is Windows-only; #4 the Members-index rebuild; #5 main
+      Getting started's "version conflict"; #6 a record gap. Round 2 REJECT: #7 the 19.0.0 rebuild
+      advice was conditional; #8 records. One NIT left unchanged by choice: "That includes" could
+      be read as assuming the index survives a major upgrade; the instruction is unconditional.)*
+
 - [ ] 3.2 Push this branch and open the PR into `dev/v18`. Verify: the PR's CI is green.
 - [ ] 3.3 Merge with a merge commit, without `--delete-branch`. Verify: the merge's push run is green.
       Record the merge SHA: it is the one to tag.
