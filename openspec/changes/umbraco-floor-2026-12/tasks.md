@@ -65,7 +65,11 @@
       - a floor changed to a prerelease (e.g. `[17.8.3-rc,18.0.0-0)` in `Directory.Packages.props`)
         turns it red, naming the package and dependency; then revert;
       - a prerelease upper bound on a non-Umbraco dependency (e.g. `Microsoft.Bcl.Cryptography`
-        `[10.0.16,11.0.0-0)`) turns it red; then revert. Confirm each revert by comparing the file.      *(Green. Mutation B, with EFCore at `[17.8.3-rc,18.0.0-0)`: exactly 1 red,
+        `[10.0.16,11.0.0-0)`) turns it red; then revert. Confirm each revert by comparing the file.
+      *(Green. The mutations ran **without `CI=true`**. QA round 1 found that under `CI=true`
+      mutation B fails the restore first: NU1603 becomes an error, because no `17.8.3-rc` exists. The
+      failed pack then gives 3 or more reds. A prerelease floor that does exist (e.g. `17.9.0-rc`)
+      restores under CI, and then this guard is what catches it. Mutation B, with EFCore at `[17.8.3-rc,18.0.0-0)`: exactly 1 red,
       `A_stable_package_requires_no_prerelease`: "`UBookIt.Persistence -> Umbraco.Cms.Persistence.EFCore
       '[17.8.3-rc, 18.0.0-0)' requires at least '17.8.3-rc', a prerelease.`" Mutation C, with
       `Bcl.Cryptography` at `[10.0.16,11.0.0-0)`: exactly 1 red, naming Persistence and Web: "`…is
@@ -167,8 +171,9 @@
       - `UBookIt.Web`: its 2 `Umbraco.Cms.*` dependencies likewise; **added** `Microsoft.Bcl.Cryptography` `10.0.16`.
       Nothing else differs.)*
 - [x] 4.4 `openspec validate --all --strict` after the last commit. Verify: all pass.
-      *(Run on each of the three branches after the commit that records 5.x and 6.x. The results
-      are in that commit's handover to QA, and QA reruns them.)*
+      *(Run on each of the three branches after the commit that records 5.x and 6.x (main
+      `37be3a6`, v18 `0ab049a`, v19 `9d8b20d`): "Totals: 28 passed, 0 failed (28 items)" on each.
+      QA round 1 measured the same. Rerun after the round-1 fix commit: see 7.1.)*
 
 ## 5. Port to `dev/v18` (branch `umbraco-floor-2026-12-v18`, worktree `..\uBookIt-v18`)
 
