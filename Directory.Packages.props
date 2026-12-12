@@ -6,27 +6,45 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Umbraco 19 (STS) — keep all Umbraco.Cms.* packages on the same version. The floor is the
-         release candidate while 19.0.0 is unreleased; the follow-up at 19.0.0 raises it. -->
-    <PackageVersion Include="Umbraco.Cms" Version="[19.0.0-rc1,20.0.0)" />
-    <PackageVersion Include="Umbraco.Cms.Api.Common" Version="[19.0.0-rc1,20.0.0)" />
-    <PackageVersion Include="Umbraco.Cms.Api.Management" Version="[19.0.0-rc1,20.0.0)" />
-    <PackageVersion Include="Umbraco.Cms.Web.Common" Version="[19.0.0-rc1,20.0.0)" />
-    <PackageVersion Include="Umbraco.Cms.Web.Website" Version="[19.0.0-rc1,20.0.0)" />
-    <PackageVersion Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="[19.0.0-rc1,20.0.0)" />
+    <!-- Umbraco 19 (STS) — keep all Umbraco.Cms.* packages on the same version.
+         The floor, 19.0.0, is Umbraco 19's first release; it carries the fixes for GHSA-hc7g,
+         GHSA-mh26 and GHSA-25pj, which reached the 19 line in 19.0.0-rc4. The ceiling is 20.0.0-0,
+         not 20.0.0: NuGet orders a prerelease before its release, so 20.0.0 would admit every
+         Umbraco 20 beta and release candidate. 20.0.0-0 is the lowest version 20.0.0 can have.
+         Being a prerelease, it trips NU5104 at pack, which the projects declaring these ranges
+         suppress; PackageCompositionTests checks what NU5104 did. -->
+    <PackageVersion Include="Umbraco.Cms" Version="[19.0.0,20.0.0-0)" />
+    <PackageVersion Include="Umbraco.Cms.Api.Common" Version="[19.0.0,20.0.0-0)" />
+    <PackageVersion Include="Umbraco.Cms.Api.Management" Version="[19.0.0,20.0.0-0)" />
+    <PackageVersion Include="Umbraco.Cms.Web.Common" Version="[19.0.0,20.0.0-0)" />
+    <PackageVersion Include="Umbraco.Cms.Web.Website" Version="[19.0.0,20.0.0-0)" />
+    <PackageVersion Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="[19.0.0,20.0.0-0)" />
     <PackageVersion Include="Microsoft.ICU.ICU4C.Runtime" Version="72.1.0.3" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Persistence (EF Core major aligned with Umbraco 19 / .NET 11: 19.0.0-rc1 requires EF Core and OpenApi >= 11.0.0) -->
-    <PackageVersion Include="Umbraco.Cms.Persistence.EFCore" Version="[19.0.0-rc1,20.0.0)" />
+    <!-- Persistence (EF Core major aligned with Umbraco 19 / .NET 11: 19.0.0 requires EF Core and OpenApi >= 11.0.1) -->
+    <PackageVersion Include="Umbraco.Cms.Persistence.EFCore" Version="[19.0.0,20.0.0-0)" />
     <!-- Used directly: UBookIt.Web calls AddOpenApi/AddSchemaTransformer and
          UBookIt.Backoffice implements IOpenApiOperationTransformer. It arrives
          transitively through Umbraco 19 too, but a package we compile against is a
          dependency we should state. -->
-    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- SECURITY DECLARATION (packaging: "A shipped package declares the fix for an advisory its
+         host cannot yet supply"). GHSA-jhxf-6qff-p2jg (high): Microsoft.Bcl.Cryptography <= 10.0.15
+         and 11.0.0. It arrives through Microsoft.IdentityModel.Tokens, which asks for 10.0.2
+         (8.25.0 included), from Umbraco's own dependencies, and the SDK does not prune it. Declared
+         by UBookIt.Persistence and UBookIt.Web, the two uBookIt packages that reach it; Backoffice
+         and UBookIt reach it through them. 11.0.1 rather than 10.0.16, to match the .NET 11 family
+         this line targets; both are fixed.
+         EXIT: remove this entry and both references once an Umbraco release within this line's range
+         depends on a fixed Microsoft.Bcl.Cryptography. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>

@@ -457,7 +457,8 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     }
 
     /// <summary>
-    /// The bound admits the Umbraco major this line targets, and excludes the next.
+    /// The bound admits the Umbraco major this line targets, and excludes the next, its
+    /// prereleases included.
     /// </summary>
     /// <remarks>
     /// <b>Covers the one scenario <see cref="Every_umbraco_dependency_names_an_upper_bound"/>
@@ -466,6 +467,15 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     /// to support — a bound that is present, wrong, and invisible. QA found the gap when the
     /// requirement moved onto this branch; the requirement states both halves, so both are
     /// guarded.
+    /// <para>
+    /// <b>The ceiling is <c>{major+1}.0.0-0</c>, not <c>{major+1}.0.0</c>.</b> NuGet orders a
+    /// prerelease before its release, so a ceiling of <c>19.0.0</c> admitted every Umbraco 19 beta
+    /// and release candidate, and a site on an Umbraco 19 release candidate that installed uBookIt
+    /// without naming a version got an 18.x that installed and did not work (QA, release-17-7-1,
+    /// round 1). <c>-0</c> is the lowest prerelease label there is, so <c>19.0.0-0</c> sorts below
+    /// every Umbraco 19 version (umbraco-floor-2026-12, design D2). Until that change this guard
+    /// REQUIRED the admitting ceiling.
+    /// </para>
     /// <para>
     /// The expected majors are derived from the declared version rather than written down, so
     /// this cannot be left behind by a version bump — the same reasoning the readme's image pin
@@ -477,9 +487,8 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     [Fact]
     public void The_bound_admits_this_major_and_excludes_the_next()
     {
-        var declared = VersionTruthTests.DeclaredVersion();
-        var major = int.Parse(declared.Split('.')[0], CultureInfo.InvariantCulture);
-        var expectedCeiling = $"{major + 1}.0.0";
+        var major = DeclaredMajor();
+        var expectedCeiling = ExpectedCeiling(major);
 
         var wrong = new List<string>();
         var checkedDependencies = 0;
@@ -526,7 +535,8 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
         Assert.True(
             wrong.Count == 0,
             $"{wrong.Count} Umbraco dependency range(s) do not admit Umbraco {major} and exclude "
-            + $"{major + 1}:{Environment.NewLine}  " + string.Join(Environment.NewLine + "  ", wrong));
+            + $"{major + 1} and its prereleases:{Environment.NewLine}  "
+            + string.Join(Environment.NewLine + "  ", wrong));
     }
 
     /// <summary>
@@ -546,19 +556,25 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     [InlineData("19.0.0", "above")]
     [InlineData("18.0.1", "above")]
     [InlineData("18.0.0.1", "above")]
+    [InlineData("18.0.1-0", "above")]
+    [InlineData("18.0.0", "release")]
+    [InlineData("18.0", "release")]
+    [InlineData("18.0.0.0", "release")]
     [InlineData("18.0.0-rc", "prerelease")]
-    [InlineData("18.0", "spelling")]
-    [InlineData("18.0.0.0", "spelling")]
+    [InlineData("18.0.0-beta.1", "prerelease")]
+    [InlineData("18.0-0", "spelling")]
+    [InlineData("18.0.0.0-0", "spelling")]
     [InlineData("eighteen", "unparseable")]
     [InlineData("18.x", "unparseable")]
     public void A_wrong_ceiling_is_explained_in_the_direction_it_is_wrong(string high, string branch)
     {
         var branches = new Dictionary<string, string>
         {
-            ["below"] = "A ceiling below 18.0.0 refuses Umbraco 17 releases this line supports.",
+            ["below"] = "A ceiling below 18.0.0-0 refuses Umbraco 17 releases this line supports.",
             ["above"] = "A ceiling above Umbraco 17 admits Umbraco 18 or later",
-            ["prerelease"] = "A prerelease ceiling admits Umbraco 18.0.0 prereleases",
-            ["spelling"] = "is 18.0.0 spelled differently",
+            ["release"] = "A release ceiling admits every Umbraco 18.0.0 prerelease",
+            ["prerelease"] = "A prerelease ceiling other than 18.0.0-0 admits the Umbraco 18.0.0 prereleases",
+            ["spelling"] = "is 18.0.0-0 spelled differently",
             ["unparseable"] = "is not a version this guard can compare",
         };
 
@@ -585,16 +601,17 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
     /// <para>
     /// <b>Compared on all four numeric parts, missing parts as zero, as NuGet does.</b> Dropping the
     /// fourth reported <c>18.0.0.1</c> as the right bound spelled differently, when it admits
-    /// <c>18.0.0</c> (QA round 1). <b>A prerelease of the expected ceiling is its own fault.</b>
-    /// <c>18.0.0-rc</c> sorts below <c>18.0.0</c>, but it refuses no Umbraco 17 release; what it
-    /// does is admit the next major's earlier prereleases (<c>18.0.0-beta</c>), so "below" would be
-    /// the too-low text told of a fault it does not describe — the defect this replaced, again
-    /// (QA round 1).
+    /// <c>18.0.0</c> (QA round 1). Where the numeric parts equal the next major's release, the
+    /// prerelease label decides: none is the release ceiling, which admits every prerelease of the
+    /// next major; <c>0</c> is the right ceiling written another way; any other label admits the
+    /// prereleases that sort below it (<c>18.0.0-rc</c> admits <c>18.0.0-beta</c>). Until
+    /// umbraco-floor-2026-12 the release ceiling was the expected one and a prerelease ceiling was
+    /// reported as admitting prereleases, which is true of <c>-rc</c> and false of <c>-0</c>.
     /// </para>
     /// <para>
-    /// Hand-rolled rather than <c>NuGetVersion</c>, which design D3 named: the test project does
-    /// not reference <c>NuGet.Versioning</c>, and a dependency for a failure message's wording is
-    /// not worth taking. The comparison needs only the numeric parts and whether a suffix exists.
+    /// Hand-rolled rather than <c>NuGetVersion</c>: the test project does not reference
+    /// <c>NuGet.Versioning</c>, and a dependency for a failure message's wording is not worth
+    /// taking. The comparison needs only the numeric parts and the label.
     /// </para>
     /// </remarks>
     internal static string CeilingFault(string high, int major)
@@ -603,6 +620,7 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
 
         var dash = high.IndexOf('-', StringComparison.Ordinal);
         var numeric = (dash < 0 ? high : high[..dash]).Split('+')[0];
+        var label = dash < 0 ? null : high[(dash + 1)..].Split('+')[0];
         var parts = numeric.Split('.');
         var values = new int[4];
 
@@ -617,19 +635,26 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
 
         int[] expected = [major + 1, 0, 0, 0];
         var order = values.Zip(expected, (a, b) => a.CompareTo(b)).FirstOrDefault(c => c != 0);
-        var ceiling = $"{major + 1}.0.0";
+        var next = $"{major + 1}.0.0";
+        var ceiling = ExpectedCeiling(major);
 
-        if (order == 0 && dash >= 0)
+        if (order == 0 && label is null)
         {
-            return $"A prerelease ceiling admits Umbraco {ceiling} prereleases that sort below "
-                + $"'{high}', which this line is not built against.";
+            return $"A release ceiling admits every Umbraco {next} prerelease, because a prerelease "
+                + $"comes before its release in version order: Umbraco {major + 1}'s betas and "
+                + "release candidates, which this line is not built against.";
+        }
+
+        if (order == 0 && label == "0")
+        {
+            return $"'{high}' is {ceiling} spelled differently. The range is right, but write it "
+                + $"as '{ceiling}' so this guard can check it.";
         }
 
         if (order == 0)
         {
-            // 18.0 or 18.0.0.0: the right bound, spelled in a form this guard does not compare.
-            return $"'{high}' is {ceiling} spelled differently. The range is right, but write it "
-                + $"as '{ceiling}' so this guard can check it.";
+            return $"A prerelease ceiling other than {ceiling} admits the Umbraco {next} prereleases "
+                + $"that sort below '{high}', which this line is not built against.";
         }
 
         return order > 0
@@ -637,6 +662,120 @@ public class PackageCompositionTests(PackedSolutionFixture fixture)
                 + "is not built against."
             : $"A ceiling below {ceiling} refuses Umbraco {major} releases this line supports.";
     }
+
+    /// <summary>
+    /// A stable package requires no prerelease, apart from the next Umbraco major's ceiling.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>This is what NU5104 checked, and the projects that declare Umbraco ranges suppress
+    /// NU5104.</b> The ceiling above is itself a prerelease version, and NuGet's pack check that a
+    /// stable package names no prerelease dependency reads upper bounds too, so it refused every
+    /// pack (umbraco-floor-2026-12, design D3). Suppressing it would also have hidden the case it
+    /// exists for: a stable uBookIt requiring a prerelease Umbraco or a prerelease library. So the
+    /// suite checks that here, on the packed nuspecs, with the one exception named.
+    /// </para>
+    /// <para>
+    /// <b>On a line whose own version is a prerelease</b> (the 19 line before its 19.0.0 release),
+    /// a prerelease dependency is legitimate, and there is no stable package to check. The guard
+    /// then asserts that every packed package is a prerelease, so it can still fail, rather than
+    /// passing over nothing.
+    /// </para>
+    /// </remarks>
+    [Fact]
+    public void A_stable_package_requires_no_prerelease()
+    {
+        var ceiling = ExpectedCeiling(DeclaredMajor());
+
+        if (VersionTruthTests.DeclaredVersion().Contains('-', StringComparison.Ordinal))
+        {
+            var stable = Packed.Packages.Where(p => !p.Version.Contains('-', StringComparison.Ordinal)).Select(p => p.Id).ToList();
+
+            Assert.True(
+                stable.Count == 0,
+                $"The declared version is a prerelease, but {string.Join(", ", stable)} packed as stable.");
+            return;
+        }
+
+        var wrong = new List<string>();
+        var checkedDependencies = 0;
+
+        foreach (var package in Packed.Packages)
+        {
+            Assert.False(
+                package.Version.Contains('-', StringComparison.Ordinal),
+                $"{package.Id} packed as '{package.Version}', a prerelease, from a stable declared version.");
+
+            foreach (var (id, version) in package.Dependencies)
+            {
+                checkedDependencies++;
+
+                var (low, high) = Bounds(version);
+                var umbracoCeiling = id.StartsWith("Umbraco.Cms", StringComparison.OrdinalIgnoreCase) && high == ceiling;
+
+                if (low?.Contains('-', StringComparison.Ordinal) == true)
+                {
+                    wrong.Add($"{package.Id} -> {id} '{version}' requires at least '{low}', a prerelease.");
+                }
+
+                if (high?.Contains('-', StringComparison.Ordinal) == true && !umbracoCeiling)
+                {
+                    wrong.Add($"{package.Id} -> {id} '{version}' is bounded by '{high}', a prerelease that is not "
+                        + $"the next Umbraco major's ceiling ('{ceiling}', on an Umbraco.Cms* dependency only).");
+                }
+            }
+        }
+
+        Assert.True(
+            checkedDependencies > 0,
+            "No packed package declares a dependency, so this guard ran over nothing.");
+
+        Assert.True(
+            wrong.Count == 0,
+            $"{wrong.Count} dependency declaration(s) in a stable package name a prerelease:{Environment.NewLine}  "
+            + string.Join(Environment.NewLine + "  ", wrong));
+    }
+
+    /// <summary>The bounds of a nuspec dependency version: a bare version is a minimum.</summary>
+    [Theory]
+    [InlineData("10.0.16", "10.0.16", null)]
+    [InlineData("[17.8.3, 18.0.0-0)", "17.8.3", "18.0.0-0")]
+    [InlineData("[17.8.3,18.0.0)", "17.8.3", "18.0.0")]
+    [InlineData("[1.0.0]", "1.0.0", "1.0.0")]
+    [InlineData("(, 2.0.0-rc)", null, "2.0.0-rc")]
+    [InlineData("[1.0.0-beta, )", "1.0.0-beta", null)]
+    public void A_dependency_version_is_read_as_its_bounds(string version, string? low, string? high)
+        => Assert.Equal((low, high), Bounds(version));
+
+    internal static (string? Low, string? High) Bounds(string version)
+    {
+        var v = version.Trim();
+
+        if (!v.StartsWith('[') && !v.StartsWith('('))
+        {
+            return (v, null);
+        }
+
+        var inner = v[1..^1];
+        var comma = inner.IndexOf(',', StringComparison.Ordinal);
+
+        if (comma < 0)
+        {
+            var exact = inner.Trim();
+            return (exact, exact);
+        }
+
+        var low = inner[..comma].Trim();
+        var high = inner[(comma + 1)..].Trim();
+
+        return (low.Length == 0 ? null : low, high.Length == 0 ? null : high);
+    }
+
+    private static int DeclaredMajor()
+        => int.Parse(VersionTruthTests.DeclaredVersion().Split('.')[0], CultureInfo.InvariantCulture);
+
+    /// <summary>The lowest version the next Umbraco major can have: <c>{major+1}.0.0-0</c>.</summary>
+    internal static string ExpectedCeiling(int major) => $"{major + 1}.0.0-0";
 
     /// <summary>
     /// Only the package a site installs asks to be listed on the Umbraco Marketplace.

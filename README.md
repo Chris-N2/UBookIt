@@ -9,16 +9,15 @@ on a page of your own site, in your own layout. Every step works with JavaScript
 ## Get started
 
 ```
-dotnet add package UBookIt --version "19.*-*"
+dotnet add package UBookIt --version "19.*"
 ```
 
-The version keeps uBookIt on the line for your Umbraco major. **Without it your package manager
-chooses the newest *stable* uBookIt, an `18.x`, which installs on an Umbraco 19 release candidate
-without complaint and does not work there.** The `-*` admits a prerelease: uBookIt `19.0.0-rc1` is a release candidate, built for Umbraco's own 19 release
-candidate, and a plain `"19.*"` does not select it.
+The version keeps uBookIt on the line for your Umbraco major. Without it the newest uBookIt is
+chosen, and once a uBookIt for a later Umbraco is released, that is the one chosen, and the restore
+fails.
 
 Run the site, and uBookIt installs its schema on first boot. It needs **SQL Server** (not SQLite)
-and Umbraco 19.0.0-rc1 or later. The full requirements are further down, and
+and Umbraco 19.0.0 or later. The full requirements are further down, and
 [Getting started](https://github.com/Chris-N2/UBookIt/blob/19.0.0-rc1/docs/getting-started.md) walks through the rest of the setup, from your first
 resource to a booking arriving by email.
 
@@ -185,7 +184,7 @@ a breaking change.
 
 | | |
 |---|---|
-| **Umbraco** | **19.0.0-rc1 or later**, and not 20. (A *prerelease* of Umbraco 20 comes before the 20.0.0 release in version order, and the packages do not yet refuse it.) Not 13, not the 14–16 STS line, and not 17 or 18: uBookIt `17.x` and `18.x` are the releases for those. A site on Umbraco 18 or earlier cannot install it at all, because it requires .NET 11 and Umbraco 19. On an earlier 19 prerelease, installing uBookIt raises only the Umbraco packages it depends on and leaves the rest where they are; **upgrade `Umbraco.Cms` itself to 19.0.0-rc1 first** so every Umbraco package stays on one version. |
+| **Umbraco** | **19.0.0 or later**, and not 20, its betas and release candidates included. uBookIt `19.0.0-rc1` refuses only a released Umbraco 20, because a prerelease comes before the 20.0.0 release in version order, so on an Umbraco 20 release candidate it installs without complaint, but it is not built for that Umbraco and is not supported there. Not 13, not the 14–16 STS line, and not 17 or 18: uBookIt `17.x` and `18.x` are the releases for those. A site on Umbraco 18 or earlier cannot install it at all, because it requires .NET 11 and Umbraco 19. On an Umbraco 19 release candidate, installing uBookIt raises only the Umbraco packages it depends on and leaves the rest where they are; **upgrade `Umbraco.Cms` itself to 19.0.0 first** so every Umbraco package stays on one version. |
 | **.NET** | 11.0 |
 | **Database** | **SQL Server 2019 or later**, including LocalDB and Azure SQL. SQLite is not supported, including the SQLite database a `dotnet new umbraco` site gives you by default. |
 
