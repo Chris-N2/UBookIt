@@ -67,8 +67,8 @@ brings. **It does bring back `Microsoft.Bcl.Cryptography` 10.0.2**, with GHSA-jh
   prerelease before its release, so `19.0.0-rc1`'s upper bound, `20.0.0`, admitted every Umbraco 20
   prerelease. The bound is now `20.0.0-0.0`, which comes before all of them. That bound is a SemVer 2
   version, so nuget.org lists `UBookIt.Backoffice`, `UBookIt.Persistence` and `UBookIt.Web` as
-  SemVer 2 packages, which NuGet clients older than 4.3 (2017) cannot see. Every .NET 11 SDK and
-  Visual Studio version is newer than that.
+  SemVer 2 packages, which NuGet clients older than 4.3 (2017) cannot see. Every .NET 11 SDK, and
+  every Visual Studio that can build for .NET 11, is newer than that.
 - **`UBookIt.Persistence` and `UBookIt.Web` declare `Microsoft.Bcl.Cryptography` 11.0.1.** It
   reaches them through `Microsoft.IdentityModel.Tokens`, whose newest version still asks for a
   version with GHSA-jhxf-6qff-p2jg, and no Umbraco release raises it. A package manager then resolves

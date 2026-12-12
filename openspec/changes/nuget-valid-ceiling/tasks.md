@@ -19,9 +19,13 @@
       - no prerelease required by a stable package, and the suite's check of that;
       - the restriction accepted deliberately;
       - the bound binding releases from here on.
-      All 7 scenarios carried verbatim. SUPERSEDED, deliberately: "the ceiling that excludes them is
+      6 of the 7 scenarios carried verbatim. NARROWED, deliberately, at QA round 1: the opening
+      SHALL and *The bound excludes the next major's prereleases* now name the one exception,
+      `{next}.0.0-0+metadata`, which no ceiling nuget.org accepts can exclude. Recorded in the
+      proposal as a narrowing. SUPERSEDED, deliberately: "the ceiling that excludes them is
       … `19.0.0-0`" becomes `19.0.0-0.0`, with a new paragraph saying why not `-0` and what `-0.0`
-      costs (SemVer 2). ADDED: *The ceiling is one nuget.org accepts*. Nothing dropped.)*
+      costs (SemVer 2). ADDED: *The ceiling is one nuget.org accepts*. Nothing else
+      dropped.)*
 
 ## 2. The ceiling
 
@@ -68,6 +72,20 @@
         `UBookIt.Core` are the same. Backoffice (4), Persistence (1) and Web (2) differ only in the
         `Umbraco.Cms.*` ceiling `20.0.0-0` → `20.0.0-0.0`. Files are the same in all five.
       - **4.4:** `openspec validate --all --strict`, re-run after the last commit.)*
+
+- [x] 4.5 QA round 1 (REJECT) fixes, treated as new code:
+      - **#1:** "sorts below every prerelease nuget.org can hold" was false for
+        `{next}.0.0-0+metadata`. Corrected wherever it was said: the spec delta (with the
+        exception stated in the SHALL and the scenario), the proposal, design D1, the
+        `Directory.Packages.props` comment, `CeilingFault`'s message and the XML remarks.
+      - **#2:** the release changes' 3.2–4.2 now name the commit to tag.
+      - **#3:** "every Visual Studio" became "every Visual Studio that can build for .NET N".
+      - **#4:** the meta-package cannot be installed by a pre-4.3 client either; said in the delta.
+      - **#5:** the runbook handles a transient refusal (re-run, no change).
+      - **#6:** the quoted pattern includes `\s*`.
+      - **#7:** `CeilingFault` has a metadata branch (2 cases).
+      - **#8:** the registration is re-classed.
+      Unit now **2607**: 2582 + 25 new, the 23 above plus the 2 metadata cases.
 
 ## 5. The other lines
 
