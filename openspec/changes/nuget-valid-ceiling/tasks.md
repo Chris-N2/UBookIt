@@ -100,15 +100,22 @@
 
 ## 5. The other lines
 
-- [ ] 5.1 `dev/v18` (`nuget-valid-ceiling-v18`): sections 1–4 with `19.0.0-0.0` and the `18.7.0`
+- [x] 5.1 `dev/v18` (`nuget-valid-ceiling-v18`): sections 1–4 with `19.0.0-0.0` and the `18.7.0`
       entry. Unit 2569 plus the new tests.
-- [ ] 5.2 `dev/v19` (`nuget-valid-ceiling-v19`): sections 1–4 with `20.0.0-0.0` and the `19.0.0`
+      *(Done: `77e145b` on `nuget-valid-ceiling-v18`, now `a5f30dd`; unit 2594. Same evidence as sections 1-4, recorded in that line's tasks.)*
+- [x] 5.2 `dev/v19` (`nuget-valid-ceiling-v19`): sections 1–4 with `20.0.0-0.0` and the `19.0.0`
       entry. Unit 2582 plus the new tests. Every package must still be stable.
+      *(Done: `9b47f08` on `nuget-valid-ceiling-v19`, now `b88b2cc`; unit 2607, every package stable. Same evidence as sections 1-4, recorded in that line's tasks.)*
 
 ## 6. Review and merge
 
-- [ ] 6.1 QA (`qa-review`): one subagent for all three lines, reused across rounds. Verify:
+- [x] 6.1 QA (`qa-review`): one subagent for all three lines, reused across rounds. Verify:
       APPROVE.
+      *(QA: APPROVE WITH NITS at round 3, 2026-12-12; one reviewer for all three lines. Round 1
+      REJECT (#1-#8), round 2 REJECT (#9, introduced by the round-1 fix; #10-#12). Two NITs left
+      unchanged by choice: #13 the Rejected entry could say "a bound at the top of this major" to
+      cover an exclusive one too; #14 uneven wrapping in the props comment. The reviewer's
+      brute force: 3,256 accepted exclusive `{next}.0.0-…` ceilings, none excludes `-0+metadata`.)*
 - [ ] 6.2 Push the three branches and open the PRs. Verify: CI green.
 - [ ] 6.3 Merge each with a merge commit, without `--delete-branch`. Verify: the push runs are
       green. Record the three merge SHAs: they are the ones to tag.
