@@ -87,6 +87,28 @@
 - [ ] 3.2 `docs/publishing.md`: the SDK band is 10.0.4xx on `main` and `dev/v18` (design D5). Verify:
       the publishing-runbook guards are green.
 
+- [x] 3.3 Guarantee diff for the MODIFIED requirement *The package declares which Umbraco majors it
+      accepts* (`packaging`), against `openspec/specs/packaging/spec.md`, per CLAUDE.md's rule for a
+      wholesale replacement. Verify: every SHALL and scenario is classified.
+      *(Added at apply, after `ChangeDeltaIntegrityTests.Every_modified_requirement_is_named_in_its_change_tasks`
+      failed because no task named the requirement. Diffed with `diff` over the two blocks, CR
+      stripped. The result:
+      - **SHALL 1**, "every `Umbraco.Cms.*` dependency … SHALL carry an upper bound excluding the
+        next Umbraco major": **superseded by a stronger claim**, "…, its prereleases included".
+        Everything it admitted before, it still admits.
+      - **SHALL 2**, "that bound SHALL be present in the packed nuspec": **carried**, word for word.
+      - **Scenarios carried word for word:** *An unbounded Umbraco dependency fails*; *The bound is
+        read from the packed nuspec*; *The bound excludes the next major and admits its own*; *A
+        uBookIt package's own dependencies are not bounded by this*; *The newest version of each line
+        tells a resolver which line it is*.
+      - **The prose carried word for word:** the minimum paragraph, the two-lines paragraph, the
+        past-tense paragraph, the restriction paragraph and the retrofit paragraph.
+      - **Added:** the prerelease-ordering paragraph; the NU5104 paragraph with two new SHALLs (a
+        stable package SHALL NOT require a prerelease; the suite SHALL check it); and the scenarios
+        *The bound excludes the next major's prereleases* and *A stable package requires no
+        prerelease*.
+      - **Dropped:** nothing.)*
+
 ## 4. Verify `main`
 
 - [ ] 4.1 The floor-raise checklist:
