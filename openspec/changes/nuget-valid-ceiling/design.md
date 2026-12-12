@@ -12,8 +12,8 @@ guard. It does not revisit D2's aim, which stands.
 
 The new ceiling has to:
 - be accepted by nuget.org;
-- sort below every prerelease of the next major nuget.org can hold, as far as any accepted
-  ceiling can;
+- sort below every prerelease of the next major nuget.org can hold, as far as an exclusive
+  ceiling written at the next major (`{next}.0.0-…`) can;
 - sort above every version of this major.
 
 `-0.0` meets all three:
@@ -24,9 +24,11 @@ The new ceiling has to:
   than one part, `0.0` is the lowest. Umbraco's actual prereleases (`-beta…`, `-rc1`, `-rc.1`) all
   start with a letter.
 - **The one exception (QA round 1):** `{next}.0.0-0+metadata` is SemVer 2 through its metadata,
-  so nuget.org holds it, and it sorts below `-0.0`. No accepted ceiling excludes it: `-0` is
-  refused, and a dependency bound may not carry metadata. It is admitted deliberately, and the
-  spec says so. Umbraco has never published a digit-led label.
+  so nuget.org holds it, and it sorts below `-0.0`. No exclusive ceiling at the next major that
+  nuget.org accepts excludes it: NuGet ignores metadata when it compares versions, so only an
+  exclusive `-0` would, and `-0` is refused. A bound may not carry metadata either. A ceiling of
+  another form can exclude it, and is rejected below (QA round 2). It is admitted deliberately,
+  and the spec says so. Umbraco has never published a digit-led label.
 - **Above this major:** every `{this}.x` sorts below anything `{next}.0.0`.
 
 Rejected:
@@ -35,8 +37,16 @@ Rejected:
   example. That is a whole class of labels, where `-0.0` admits one version (`-0+metadata`).
 - **`{next}.0.0`,** the pre-D2 ceiling. It re-admits the RCs that D2 was made to exclude.
 - **Dropping the ceiling.** Excluded by the packaging requirement.
+- **An inclusive maximum at the top of this major,** such as
+  `[17.8.3, 17.2147483647.2147483647.2147483647]` (QA round 2). It excludes `{next}.0.0-0+metadata`
+  as well as every other version of the next major, and it is not SemVer 2. It is rejected:
+  - the bound is a meaningless number to anyone reading the dependency on the package page;
+  - the one version it would also exclude is a form Umbraco has never published;
+  - it abandons the next-major ceiling form that the packaging requirement, its guard and the
+    documentation all describe.
 
-**Cost:** nuget.org classifies a package as SemVer 2 when any dependency bound is (`SemVerLevelKey.ForPackage`), and hides SemVer 2 packages from clients older than NuGet 4.3. That
+**Cost:** nuget.org classifies a package as SemVer 2 when any dependency bound is
+(`SemVerLevelKey.ForPackage`), and hides SemVer 2 packages from clients older than NuGet 4.3. That
 is accepted: the oldest supported host is .NET 10.
 
 ### D2. A guard that asks nuget.org's question

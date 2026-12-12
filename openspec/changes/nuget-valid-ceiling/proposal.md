@@ -32,8 +32,10 @@ was never done.
   So the range excludes every Umbraco beta and release candidate, as the floor change intended.
 - **A deliberate narrowing (QA round 1).** `-0.0` admits one prerelease that `-0` excluded:
   `{next}.0.0-0` with build metadata, such as `20.0.0-0+abc`. Metadata makes it SemVer 2, so
-  nuget.org would hold it, and it sorts below `-0.0`. No ceiling nuget.org accepts can exclude it,
-  because `-0` is refused and a bound may not carry metadata. Umbraco has never published a
+  nuget.org would hold it, and it sorts below `-0.0`. No exclusive ceiling at the next major that
+  nuget.org accepts can exclude it, because `-0` is refused and a bound may not carry metadata. An
+  inclusive maximum at the top of this major could, and design D1 rejects it (QA round 2).
+  Umbraco has never published a
   prerelease whose label starts with a digit. The packaging requirement's "excludes the next
   major's prereleases" is restated with this exception, rather than left claiming more than it
   can.
