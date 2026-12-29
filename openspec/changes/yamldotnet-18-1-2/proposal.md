@@ -8,8 +8,9 @@ The scheduled `audit` run of Monday 2026-12-28 (run 52323528566) failed on all t
 
 GHSA-r5w3-c3gf-w53h (**high**, published 2026-12-02): *recursive node hashing can cause stack
 exhaustion*. It affects every version `< 18.1.2`, and YamlDotNet 18.1.2 (published on nuget.org
-2026-12-20) fixes it. The audit was green on 2026-12-15 and 2026-12-21, so the advisory reached the
-database NuGet reads only between those runs.
+2026-12-20) fixes it. The audit was green on 2026-12-15 and 2026-12-21 (13:54Z). GitHub reviewed the
+advisory at 2026-12-21T23:22Z, after that run, and only a reviewed advisory reaches the database NuGet
+reads. So the first run that could see it was 2026-12-28.
 
 `UBookIt.Tests` is the only project that references YamlDotNet. The publishing-workflow and
 Node-engine guards (`PublishingWorkflowTests`, `NodeEngineGuardTests`) use it to parse

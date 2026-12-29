@@ -44,8 +44,13 @@
 
 ## 4. Review, merge, prove
 
-- [ ] 4.1 Run `openspec validate --all --strict` on each line after its last commit.
-- [ ] 4.2 QA review (a subagent that did not do the work) until it APPROVEs.
+- [x] 4.1 Run `openspec validate --all --strict` on each line after its last commit.
+      *(30 passed, 0 failed on each line, after 2.1-3.2; rerun after the QA-nit commit.)*
+- [x] 4.2 QA review (a subagent that did not do the work) until it APPROVEs.
+      *(Round 1, 2026-12-29: APPROVE WITH NITS, none blocking. QA dumped every workflow on all three lines
+      under YamlDotNet 18.1.0 and 18.1.2, as LF and as CRLF: the trees are byte-identical. A second reverted
+      mutation (`ci.yml` `node-version: 24` → `22`) turned a `NodeEngineGuardTests` test red. Both nits are
+      fixed: this task and 4.1 are ticked, and the proposal says when GitHub reviewed the advisory.)*
 - [ ] 4.3 Push the three branches, open one PR per line, and merge each once CI is green.
 - [ ] 4.4 Trigger an on-demand `audit` run after the merges. Verify: green on all three lines.
       Record the run id.
