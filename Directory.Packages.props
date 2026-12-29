@@ -62,6 +62,6 @@
          four QA rounds each found a YAML form that a line scanner misread (quoted keys, escapes,
          block-scalar indentation, a value on the next line, the `?` key indicator). Test-only:
          nothing here ships in the package. MIT. -->
-    <PackageVersion Include="YamlDotNet" Version="18.1.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>
