@@ -88,15 +88,15 @@
 - [x] 4.2 Before approving, check the run's `packages` artifact (downloaded to
       `artifacts\packages-v19`): five `19.0.0` packages, with the nuspecs as in 2.3 except
       the `Umbraco.Cms.*` ceilings, which are `20.0.0-0.0` (`nuget-valid-ceiling` task 4.3).
-      *(`artifacts\packages-v19\packages.zip` was downloaded at 15:46 local time (UTC), before the run finished at
-      15:48:36Z. It holds five `19.0.0` packages. On 2026-12-29, each nuspec in it was compared, whitespace-normalised,
+      *(`artifacts\packages-v19\packages.zip` was downloaded at 15:46:34Z, before the publish job started at
+      15:48:12Z, which is the job approval releases. It holds five `19.0.0` packages. On 2026-12-29, each nuspec in it was compared, whitespace-normalised,
       with the nuspec nuget.org serves for that package: all five are identical. Every `Umbraco.Cms.*` dependency is
       `[19.0.0, 20.0.0-0.0)`. `Microsoft.Bcl.Cryptography` is 11.0.1, and EF Core SqlServer is 11.0.1. That comparison was
       against the published packages, not against 2.3's pack. The record of the pre-approval check itself was not
       kept.)*
 - [x] 4.3 Chris approves, with both Trusted Publishing policies left enabled. Verify: the publish job
       succeeds.
-      *(Run 48993222340: success, finished 15:48:36Z. nuget.org registration `published` times 15:48:30Z-15:48:35Z.)*
+      *(Run 48993222340: success, finished 15:48:36Z. nuget.org registration `published` times 15:48:30Z-15:48:34Z, truncated to the second.)*
 - [x] 4.4 Confirm `19.0.0` per package on the flat container, and how nuget.org's package page shows
       the `[19.0.0, 20.0.0-0.0)` range.
       *(2026-12-29: the flat container lists `19.0.0` for `UBookIt`, `UBookIt.Core`, `UBookIt.Persistence`,
@@ -107,5 +107,8 @@
 - [x] 5.1 Stamp the entry's date.
       *(`## 19.0.0 — 2026-12-12`, the publish date.)*
 - [x] 5.2 Archive last, after the unit suite and `openspec validate --all --strict`.
-      *(2026-12-29, with the date stamped: unit 2607 passed, 0 failed, 0 skipped. Validate is strict and clean. Archived
-      together with `nuget-valid-ceiling`, in one closeout PR per line.)*
+      *(2026-12-29, run on the final tree, after the archive and the allow-list fix below: unit 2607 passed, 0 failed, 0 skipped. Validate is strict and clean. Archived
+      together with `nuget-valid-ceiling`, in one closeout PR per line. **At QA round 1 the archive was red.** The
+      suite had been run before the archive. Syncing `nuget-valid-ceiling` took the packaging spec's `nuget.org`
+      mentions from 8 to 23, and `VersionTruthTests.Every_mention_of_the_feed_is_accounted_for` failed. Each new
+      mention was judged, and the allowance was raised with its reasons in `VersionTruthTests.cs`.)*
