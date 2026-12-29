@@ -27,13 +27,20 @@
 
 ## 2. `dev/v18` (branch `yamldotnet-18-1-2-v18`, from `origin/dev/v18`)
 
-- [ ] 2.1 Cherry-pick the 1.2 commit. Verify: the diff is the one `PackageVersion` line.
-- [ ] 2.2 Repeat 1.3 and run the full unit suite. Record the summary line and the count.
+- [x] 2.1 Cherry-pick the 1.2 commit. Verify: the diff is the one `PackageVersion` line.
+      *(`1f3c5b1` → `21710aa`, clean. Its `Directory.Packages.props` diff is the one line.)*
+- [x] 2.2 Repeat 1.3 and run the full unit suite. Record the summary line and the count.
+      *(`project.assets.json` names only `YamlDotNet/18.1.2`. Audit: `audited 10 project(s) in
+      UBookIt.slnx (Debug, Release); 0 finding(s) accepted by a suppression` / `No known advisories in
+      the graph.`, exit 0. Unit (net10.0): 2594 passed, 0 failed, 0 skipped.)*
 
 ## 3. `dev/v19` (branch `yamldotnet-18-1-2-v19`, from `origin/dev/v19`)
 
-- [ ] 3.1 Cherry-pick the 1.2 commit. Verify: the diff is the one `PackageVersion` line.
-- [ ] 3.2 Repeat 1.3 and run the full unit suite. Record the summary line and the count.
+- [x] 3.1 Cherry-pick the 1.2 commit. Verify: the diff is the one `PackageVersion` line.
+      *(`1f3c5b1` → `11dca33`, clean. Its `Directory.Packages.props` diff is the one line.)*
+- [x] 3.2 Repeat 1.3 and run the full unit suite. Record the summary line and the count.
+      *(`project.assets.json` names only `YamlDotNet/18.1.2`. Audit, with SDK 11 per `global.json`:
+      the same two lines, exit 0. Unit (net11.0): 2607 passed, 0 failed, 0 skipped.)*
 
 ## 4. Review, merge, prove
 
