@@ -18,7 +18,7 @@ See [the versioning note](README.md#versions-and-the-api-promise).
 
 ---
 
-## 18.7.0
+## 18.7.0 — 2026-12-12
 
 ### What you have to do
 
