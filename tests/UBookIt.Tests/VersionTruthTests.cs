@@ -622,7 +622,7 @@ public class VersionTruthTests
             + "the host, read from NuGetGallery's source (`SemVerLevelKey.ForPackage`: a package is "
             + "SemVer 2 if any dependency bound is). It says nothing about what has been published."),
 
-        ("openspec/specs/packaging/spec.md", "nuget.org", 8,
+        ("openspec/specs/packaging/spec.md", "nuget.org", 23,
             "Arrived at SYNC, not written by hand — `release-17-0-1`'s requirements moved into "
             + "the main spec and brought the feed's name with them. All five describe what "
             + "nuget.org DOES as a host: it resolves a relative link against the package page, "
@@ -662,7 +662,21 @@ public class VersionTruthTests
             + "be edited\" — a publication claim, allowed on evidence RE-FETCHED for this line "
             + "on 2026-09-25: the flat container lists 17.0.0-17.2.1, 18.0.0 and 18.1.0 for "
             + "ubookit.persistence, ubookit.web and ubookit.backoffice; their 17.2.0 and 18.1.0 "
-            + "nuspecs carry `umbraco-marketplace`, and their 17.2.1 nuspecs do not."),
+            + "nuspecs carry `umbraco-marketplace`, and their 17.2.1 nuspecs do not.\n"
+            + "8 -> 23 when `nuget-valid-ceiling` synced, and the guard fired on the archive a "
+            + "FOURTH time, for the reason above: the closeout ran this suite before the "
+            + "archive commit, not after it. QA found it. Judged one by one. FOURTEEN are "
+            + "BEHAVIOURAL facts about the host. Six are in `The package declares which Umbraco "
+            + "majors it accepts`: the lowest next-major bound nuget.org accepts, that it refuses "
+            + "`-0`, that it would hold a `-0+metadata` version, that no exclusive bound it accepts "
+            + "excludes that version, every prerelease it can hold sorting at or above `-0.0`, and "
+            + "a package with the ceiling becoming SemVer 2 on it. Two are in that requirement's "
+            + "scenario `The ceiling is one nuget.org accepts`. Six are in `Every version a packed "
+            + "nuspec names is one nuget.org accepts` (its title, the manifest check, the rule it "
+            + "applies, the scope disclaimer, and two scenarios). ONE is a RECORD, allowed on "
+            + "evidence: \"nuget.org refused the first release that carried it\" (the `-0` "
+            + "ceiling). Publish run 48984349804 for `19.0.0` failed at the push on 2026-12-12, "
+            + "and nothing was published under it. None says a version has been published."),
 
         ("openspec/specs/release-publishing/spec.md", "nuget.org", 13,
             "Arrived at SYNC when `trusted-publishing` created this capability, and the guard fired "
