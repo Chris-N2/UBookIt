@@ -116,6 +116,10 @@
       unchanged by choice: #13 the Rejected entry could say "a bound at the top of this major" to
       cover an exclusive one too; #14 uneven wrapping in the props comment. The reviewer's
       brute force: 3,256 accepted exclusive `{next}.0.0-…` ceilings, none excludes `-0+metadata`.)*
-- [ ] 6.2 Push the three branches and open the PRs. Verify: CI green.
-- [ ] 6.3 Merge each with a merge commit, without `--delete-branch`. Verify: the push runs are
+- [x] 6.2 Push the three branches and open the PRs. Verify: CI green.
+      *(PRs #95 → `dev/v19`, #96 → `dev/v18`, #97 → `main`, 2026-12-12. CI green on each.)*
+- [x] 6.3 Merge each with a merge commit, without `--delete-branch`. Verify: the push runs are
       green. Record the three merge SHAs: they are the ones to tag.
+      *(Merged 2026-12-12 at 15:39Z: #97 → `main` `aa265c04`, #96 → `dev/v18` `c7ca7505`, #95 → `dev/v19`
+      `d24d9516`. Push runs 48992709443 / 48992715407 / 48992722171: success. Tags `17.8.0`, `18.7.0` and
+      `19.0.0` are on these three SHAs (`git ls-remote`, 2026-12-29).)*

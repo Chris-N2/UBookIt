@@ -67,19 +67,37 @@
 
 ## 4. Publish
 
-- [ ] 4.1 Chris pushes the tag `17.8.0` on `nuget-valid-ceiling`'s merge commit on this line
+- [x] 4.1 Chris pushes the tag `17.8.0` on `nuget-valid-ceiling`'s merge commit on this line
       (its task 6.3), by explicit SHA, and runs the `curl` from
       *Tag the release* before approving. Verify: the `publish` run starts, and the `curl` returns
       `200`.
-- [ ] 4.2 Before approving, check the run's `packages` artifact (in `artifacts\packages-v17`): five
+      *(Recorded 2026-12-29, after the fact. `git ls-remote` shows the tag `17.8.0` on `aa265c04`, which is
+      `nuget-valid-ceiling`'s merge on this line (#97). Publish run 48993767294 started at 15:49:44Z on 2026-12-12.
+      The run started after `19.0.0`'s publish run had finished (15:48:36Z). Nobody recorded the `curl`'s `200` at the time, so this record does not claim it.)*
+- [x] 4.2 Before approving, check the run's `packages` artifact (in `artifacts\packages-v17`): five
       `17.8.0` packages, with the nuspecs as in 2.3 except
       the `Umbraco.Cms.*` ceilings, which are `18.0.0-0.0` (`nuget-valid-ceiling` task 4.3).
-- [ ] 4.3 Chris approves, with both Trusted Publishing policies left enabled. Verify: the publish job
+      *(`artifacts\packages-v17\packages.zip` was downloaded at 15:52:06Z, before the publish job started at
+      15:55:10Z, which is the job approval releases. It holds five `17.8.0` packages. On 2026-12-29, each nuspec in it was compared, whitespace-normalised,
+      with the nuspec nuget.org serves for that package: all five are identical. Every `Umbraco.Cms.*` dependency is
+      `[17.8.3, 18.0.0-0.0)`. `Microsoft.Bcl.Cryptography` is 10.0.16, and EF Core SqlServer is 10.0.12. That comparison was
+      against the published packages, not against 2.3's pack. The record of the pre-approval check itself was not
+      kept.)*
+- [x] 4.3 Chris approves, with both Trusted Publishing policies left enabled. Verify: the publish job
       succeeds.
-- [ ] 4.4 Confirm `17.8.0` per package on the flat container, and how nuget.org's package page shows
+      *(Run 48993767294: success, finished 15:55:45Z. nuget.org registration `published` times 15:55:36Z-15:55:42Z, truncated to the second.)*
+- [x] 4.4 Confirm `17.8.0` per package on the flat container, and how nuget.org's package page shows
       the `[17.8.3, 18.0.0-0.0)` range.
+      *(2026-12-29: the flat container lists `17.8.0` for `UBookIt`, `UBookIt.Core`, `UBookIt.Persistence`,
+      `UBookIt.Backoffice` and `UBookIt.Web`. nuget.org's `UBookIt.Persistence` page shows the range as `(>= 17.8.3 && < 18.0.0-0.0)`.)*
 
 ## 5. Close
 
-- [ ] 5.1 Stamp the entry's date.
-- [ ] 5.2 Archive last, after the unit suite and `openspec validate --all --strict`.
+- [x] 5.1 Stamp the entry's date.
+      *(`## 17.8.0 — 2026-12-12`, the publish date.)*
+- [x] 5.2 Archive last, after the unit suite and `openspec validate --all --strict`.
+      *(2026-12-29, run on the final tree, after the archive and the allow-list fix below: unit 2600 passed, 0 failed, 0 skipped. Validate is strict and clean. Archived
+      together with `nuget-valid-ceiling`, in one closeout PR per line. **At QA round 1 the archive was red.** The
+      suite had been run before the archive. Syncing `nuget-valid-ceiling` took the packaging spec's `nuget.org`
+      mentions from 8 to 23, and `VersionTruthTests.Every_mention_of_the_feed_is_accounted_for` failed. Each new
+      mention was judged, and the allowance was raised with its reasons in `VersionTruthTests.cs`.)*
