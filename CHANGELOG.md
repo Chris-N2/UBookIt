@@ -18,7 +18,7 @@ See [the versioning note](README.md#versions-and-the-api-promise).
 
 ---
 
-## 19.0.0
+## 19.0.0 — 2026-12-12
 
 The first **stable** release for Umbraco 19, built for Umbraco's own 19.0.0 release of 10 December
 2026.
