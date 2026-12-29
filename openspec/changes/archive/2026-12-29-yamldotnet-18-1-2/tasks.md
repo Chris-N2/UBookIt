@@ -51,7 +51,12 @@
       under YamlDotNet 18.1.0 and 18.1.2, as LF and as CRLF: the trees are byte-identical. A second reverted
       mutation (`ci.yml` `node-version: 24` → `22`) turned a `NodeEngineGuardTests` test red. Both nits are
       fixed: this task and 4.1 are ticked, and the proposal says when GitHub reviewed the advisory.)*
-- [ ] 4.3 Push the three branches, open one PR per line, and merge each once CI is green.
-- [ ] 4.4 Trigger an on-demand `audit` run after the merges. Verify: green on all three lines.
+- [x] 4.3 Push the three branches, open one PR per line, and merge each once CI is green.
+      *(2026-12-29: #98 → main `9443d2c6`, #99 → dev/v18 `71e4b974`, #100 → dev/v19 `55b5ac15`. PR CI
+      was green on each, and so was the push run on each line after the merge.)*
+- [x] 4.4 Trigger an on-demand `audit` run after the merges. Verify: green on all three lines.
       Record the run id.
-- [ ] 4.5 Archive the change on each line.
+      *(Run 52532539335, workflow_dispatch: `audit (main)`, `audit (dev/v18)` and `audit (dev/v19)` all
+      success.)*
+- [x] 4.5 Archive the change on each line.
+      *(Closeout PRs, one per line; skip_specs, so no spec sync.)*
