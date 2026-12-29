@@ -75,18 +75,33 @@
 
 ## 4. Publish
 
-- [ ] 4.1 **Only once `19.0.0` is live** (`release-19-0-0` task 4.4). Chris pushes the tag `18.7.0`
+- [x] 4.1 **Only once `19.0.0` is live** (`release-19-0-0` task 4.4). Chris pushes the tag `18.7.0`
       on `nuget-valid-ceiling`'s merge commit on this line
       (its task 6.3), by explicit SHA, and runs the `curl` from *Tag the release* before
       approving. Verify: the `publish` run starts, and the `curl` returns `200`.
-- [ ] 4.2 Before approving, check the run's `packages` artifact (in `artifacts\packages-v18`): five
+      *(Recorded 2026-12-29, after the fact. `git ls-remote` shows the tag `18.7.0` on `c7ca7505`, which is
+      `nuget-valid-ceiling`'s merge on this line (#96). Publish run 48994472404 started at 15:56:49Z on 2026-12-12.
+      **`19.0.0` was live first:** nuget.org accepted it at 15:48:30Z-15:48:35Z, and its catalog had it by 15:53:52Z. The `18.7.0` run started at 15:56:49Z. Nobody recorded the `curl`'s `200` at the time, so this record does not claim it.)*
+- [x] 4.2 Before approving, check the run's `packages` artifact (in `artifacts\packages-v18`): five
       `18.7.0` packages, with the nuspecs as in 2.3 except
       the `Umbraco.Cms.*` ceilings, which are `19.0.0-0.0` (`nuget-valid-ceiling` task 4.3).
-- [ ] 4.3 Chris approves, with both Trusted Publishing policies left enabled. Verify: the publish job
+      *(`artifacts\packages-v18\packages.zip` was downloaded at 15:59 local time (UTC), before the run finished at
+      16:01:59Z. It holds five `18.7.0` packages. On 2026-12-29, each nuspec in it was compared, whitespace-normalised,
+      with the nuspec nuget.org serves for that package: all five are identical. Every `Umbraco.Cms.*` dependency is
+      `[18.3.3, 19.0.0-0.0)`. `Microsoft.Bcl.Cryptography` is 10.0.16, and EF Core SqlServer is 10.0.12. That comparison was
+      against the published packages, not against 2.3's pack. The record of the pre-approval check itself was not
+      kept.)*
+- [x] 4.3 Chris approves, with both Trusted Publishing policies left enabled. Verify: the publish job
       succeeds.
-- [ ] 4.4 Confirm `18.7.0` per package on the flat container.
+      *(Run 48994472404: success, finished 16:01:59Z. nuget.org registration `published` times 16:01:51Z-16:01:57Z.)*
+- [x] 4.4 Confirm `18.7.0` per package on the flat container.
+      *(2026-12-29: the flat container lists `18.7.0` for `UBookIt`, `UBookIt.Core`, `UBookIt.Persistence`,
+      `UBookIt.Backoffice` and `UBookIt.Web`.)*
 
 ## 5. Close
 
-- [ ] 5.1 Stamp the entry's date.
-- [ ] 5.2 Archive last, after the unit suite and `openspec validate --all --strict`.
+- [x] 5.1 Stamp the entry's date.
+      *(`## 18.7.0 — 2026-12-12`, the publish date.)*
+- [x] 5.2 Archive last, after the unit suite and `openspec validate --all --strict`.
+      *(2026-12-29, with the date stamped: unit 2594 passed, 0 failed, 0 skipped. Validate is strict and clean. Archived
+      together with `nuget-valid-ceiling`, in one closeout PR per line.)*
